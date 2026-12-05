@@ -25,7 +25,9 @@ function Login() {
       console.log(response);
       console.log(response.data.msg);
     }
-    healthcheck();
+    healthcheck().catch(error => {
+      console.warn('Healthcheck unavailable:', error.message);
+    });
   }, []);
 
   const handleChange = name => event => {

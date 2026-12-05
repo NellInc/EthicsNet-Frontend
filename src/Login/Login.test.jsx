@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { HashRouter } from 'react-router-dom';
 import Store from '../Store';
 import Login from './index';
+import API from '../globals';
 
 // Mock the API module
 vi.mock('../globals', () => ({
@@ -30,6 +31,21 @@ describe('Login', () => {
 
   afterEach(() => {
     vi.clearAllMocks();
+  });
+
+  it('keeps the login form available when the healthcheck rejects', async () => {
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    API.get.mockRejectedValueOnce(new Error('Backend unavailable'));
+    try {
+      renderLogin();
+      await waitFor(() => expect(warning).toHaveBeenCalledWith(
+        'Healthcheck unavailable:', 'Backend unavailable'
+      ));
+      expect(screen.getByLabelText(/Email/i)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /login/i })).toBeInTheDocument();
+    } finally {
+      warning.mockRestore();
+    }
   });
 
   it('renders the login form', () => {

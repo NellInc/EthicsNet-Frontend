@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { Helmet } from 'react-helmet';
 
 import Pagination from '../Components/Pagination';
 import { useStyles } from './style';
@@ -19,6 +18,12 @@ function Videos(props) {
 
   const [page, setPage] = useState(1);
   const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    if (!loading && videos.length) {
+      document.title = `EthicsNet - Videos - ${page}`;
+    }
+  }, [page, loading, videos.length]);
 
   useEffect(() => {
     async function getVideoData() {
@@ -91,9 +96,6 @@ function Videos(props) {
 
   return (
     <div className={classes.root}>
-      <Helmet>
-        <title>{`EthicsNet - Videos - ${page}`}</title>
-      </Helmet>
       <h3 className={classes.title}>All videos</h3>
 
       {videoElements}
