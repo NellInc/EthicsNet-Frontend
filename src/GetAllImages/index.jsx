@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { apiFetch } from '../globals';
 import { useStyles } from './style';
 import { Loader } from '../components';
+import { safeExternalUrl, safeImageSrc } from '../utils/security';
 
 function GetAllImages() {
   const { classes } = useStyles();
@@ -22,8 +23,7 @@ function GetAllImages() {
           },
         });
         const data = await response.json();
-        setImages(data.images);
-        setLoading(false);
+        setImages(Array.isArray(data?.images) ? data.images : []);
       } catch (error) {
         console.error(error);
       } finally {
@@ -33,27 +33,44 @@ function GetAllImages() {
     getImageData();
   }, []);
 
-  const imagesEl = images.map(el => (
-    <div key={el._id} className={classes.image}>
-      <p className={classes.title}>{el.title}</p>
-      <hr className={classes.hr} />
-      <img className={classes.img} src={el.image} alt='' />
-      <hr className={classes.hr} />
-      <p className={classes.font}>
-        Font: <a href={el.imageFont}>{el.imageFont}</a>
-      </p>
-      <p className={classes.description}>{el.description}</p>
-    </div>
-  ));
-
   if (loading) {
     return <Loader />;
   }
 
   return (
     <div>
-      <h3 className={classes.title}>All images</h3>
-      {imagesEl}
+      <h1 className={classes.title}>All images</h1>
+      {images.map(el => {
+        const safeSrc = safeImageSrc(el.image);
+        const safeFont = safeExternalUrl(el.imageFont);
+        return (
+          <div key={el._id} className={classes.image}>
+            <p className={classes.title}>{el.title}</p>
+            <hr className={classes.hr} />
+            {safeSrc && (
+              <img
+                className={classes.img}
+                src={safeSrc}
+                alt={el.title || 'Annotated image'}
+              />
+            )}
+            <hr className={classes.hr} />
+            {el.imageFont && (
+              <p className={classes.font}>
+                Font:{' '}
+                {safeFont ? (
+                  <a href={safeFont} target='_blank' rel='noopener noreferrer'>
+                    {el.imageFont}
+                  </a>
+                ) : (
+                  <span>{el.imageFont}</span>
+                )}
+              </p>
+            )}
+            <p className={classes.description}>{el.description}</p>
+          </div>
+        );
+      })}
     </div>
   );
 }

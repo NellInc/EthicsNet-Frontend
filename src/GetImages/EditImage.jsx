@@ -8,7 +8,6 @@ import Slide from '@mui/material/Slide';
 import TextField from '@mui/material/TextField';
 
 import { useStyles } from './style';
-
 import RangeSlider from '../Slider';
 
 const Transition = React.forwardRef(function Transition(props, ref) {
@@ -26,33 +25,33 @@ export default function EditImage({
   toneForm,
 }) {
   const { classes } = useStyles();
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = useState(false);
 
   const [contentAction1, setContentAction] = useState(contentAction);
   const [toneForm1, setToneForm] = useState(toneForm);
 
   const [values, setValues] = useState({
-    title,
-    category,
-    description,
+    title: title ?? '',
+    category: category ?? '',
+    description: description ?? '',
   });
 
   const handleChange = name => event => {
-    setValues({ ...values, [name]: event.target.value });
+    setValues(prev => ({ ...prev, [name]: event.target.value }));
   };
 
   const handleClickOpen = () => {
     setOpen(true);
   };
 
-  const handleCloseDelete = async () => {
+  const handleCloseSave = async () => {
     setOpen(false);
 
     const data = {
       ...values,
       contentAction: contentAction1,
-      toneForm: toneForm1
-    }
+      toneForm: toneForm1,
+    };
 
     editImage(id, data);
   };
@@ -60,6 +59,8 @@ export default function EditImage({
   const handleCloseCancel = () => {
     setOpen(false);
   };
+
+  const dialogTitleId = `edit-image-dialog-title-${id}`;
 
   return (
     <div>
@@ -76,15 +77,13 @@ export default function EditImage({
         maxWidth='md'
         open={open}
         TransitionComponent={Transition}
-        // keepMounted
         onClose={handleCloseCancel}
-        aria-labelledby='alert-dialog-slide-title'
-        aria-describedby='alert-dialog-slide-description'
+        aria-labelledby={dialogTitleId}
       >
-        <DialogTitle id='alert-dialog-slide-title'>Edit Image</DialogTitle>
+        <DialogTitle id={dialogTitleId}>Edit Image</DialogTitle>
         <DialogContent style={{ display: 'flex', flexDirection: 'column' }}>
           <TextField
-            id='image-title'
+            id={`image-title-${id}`}
             label='Image title'
             value={values.title}
             onChange={handleChange('title')}
@@ -93,10 +92,10 @@ export default function EditImage({
           />
 
           <TextField
-            id='image-description'
+            id={`image-description-${id}`}
             label='Image description'
             multiline
-            rows='4'
+            rows={4}
             value={values.description}
             onChange={handleChange('description')}
             margin='normal'
@@ -116,48 +115,25 @@ export default function EditImage({
             />
           </div>
 
-          {/* <FormControl className={classes.formControl}>
-            <InputLabel htmlFor='category-simple'>Category</InputLabel>
-            <Select
-              required
-              value={values.category}
-              onChange={handleChange('category')}
-              inputProps={{
-                name: 'category',
-                id: 'category-simple',
-              }}
-            >
-              <MenuItem selected value='morally preferable'>
-                Morally preferable
-              </MenuItem>
-              <MenuItem value='morally unpreferable'>
-                Morally unpreferable
-              </MenuItem>
-              <MenuItem value='aesthetically preferable'>
-                Aesthetically preferable
-              </MenuItem>
-              <MenuItem value='aesthetically unpreferable'>
-                Aesthetically unpreferable
-              </MenuItem>
-              <MenuItem value='not unethical, but strange'>
-                Not unethical, but strange
-              </MenuItem>
-            </Select>
-          </FormControl> */}
-
-          <img src={image} alt={title} className={classes.editImage} />
+          {image && (
+            <img
+              src={image}
+              alt={title || 'Annotated image'}
+              className={classes.editImage}
+            />
+          )}
         </DialogContent>
         <DialogActions>
           <Button
             variant='outlined'
             onClick={handleCloseCancel}
-            color='default'
+            color='inherit'
           >
             Cancel
           </Button>
           <Button
             variant='outlined'
-            onClick={handleCloseDelete}
+            onClick={handleCloseSave}
             color='secondary'
           >
             Save

@@ -16,25 +16,22 @@ const Transition = React.forwardRef(function Transition(props, ref) {
 export default function EditVideo({
   title,
   id,
-  video,
   editVideo,
   contentAction,
   toneForm,
   description,
 }) {
-  // const { contentAction, toneForm } = video;
-
   const [open, setOpen] = useState(false);
   const [contentAction1, setContentAction] = useState(contentAction);
   const [toneForm1, setToneForm] = useState(toneForm);
 
   const [values, setValues] = useState({
-    title,
-    description,
+    title: title ?? '',
+    description: description ?? '',
   });
 
   const handleChange = name => event => {
-    setValues({ ...values, [name]: event.target.value });
+    setValues(prev => ({ ...prev, [name]: event.target.value }));
   };
 
   const handleClickOpen = () => {
@@ -42,8 +39,6 @@ export default function EditVideo({
   };
 
   const handleCloseEdit = async () => {
-    setOpen(false);
-
     setOpen(false);
 
     const data = {
@@ -58,6 +53,8 @@ export default function EditVideo({
   const handleCloseCancel = () => {
     setOpen(false);
   };
+
+  const dialogTitleId = `edit-video-dialog-title-${id}`;
 
   return (
     <div>
@@ -74,19 +71,15 @@ export default function EditVideo({
         maxWidth='md'
         open={open}
         TransitionComponent={Transition}
-        //keepMounted
         onClose={handleCloseCancel}
-        aria-labelledby='alert-dialog-slide-title'
-        aria-describedby='alert-dialog-slide-description'
+        aria-labelledby={dialogTitleId}
         style={{ textAlign: 'center' }}
       >
-        <DialogTitle id='alert-dialog-slide-title'>
-          {'Are you sure you want to delete this video?'}
-        </DialogTitle>
+        <DialogTitle id={dialogTitleId}>Edit Video</DialogTitle>
         <DialogContent style={{ display: 'flex', flexDirection: 'column' }}>
           <TextField
-            id='image-title'
-            label='Image title'
+            id={`video-title-${id}`}
+            label='Video title'
             value={values.title}
             onChange={handleChange('title')}
             margin='normal'
@@ -94,10 +87,10 @@ export default function EditVideo({
           />
 
           <TextField
-            id='image-description'
-            label='Image description'
+            id={`video-description-${id}`}
+            label='Video description'
             multiline
-            rows='4'
+            rows={4}
             value={values.description}
             onChange={handleChange('description')}
             margin='normal'
@@ -121,7 +114,7 @@ export default function EditVideo({
           <Button
             variant='outlined'
             onClick={handleCloseCancel}
-            color='default'
+            color='inherit'
           >
             Cancel
           </Button>
@@ -130,7 +123,7 @@ export default function EditVideo({
             onClick={handleCloseEdit}
             color='secondary'
           >
-            Edit
+            Save
           </Button>
         </DialogActions>
       </Dialog>

@@ -10,16 +10,27 @@ export const useStyles = makeStyles()((theme) => ({
   },
   header: {
     textAlign: 'center',
+    fontSize: '1.5rem',
+    fontWeight: 500,
   },
   textField: {
-    width: '410px',
+    width: '100%',
+    maxWidth: '410px',
+    boxSizing: 'border-box',
     marginLeft: theme.spacing(1),
     marginRight: theme.spacing(1),
+    '@media (max-width:600px)': {
+      marginLeft: 0,
+      marginRight: 0,
+    },
   },
   info: {
-    marginTop: '20px'
+    marginTop: '20px',
   },
   buttonsWrapper: {
-    marginTop: '20px'
-  }
+    marginTop: '20px',
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: '8px',
+  },
 }));

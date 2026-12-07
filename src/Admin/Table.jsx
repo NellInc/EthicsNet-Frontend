@@ -28,7 +28,7 @@ export default function SimpleTable({ numUsers, numTexts, numImages, numVideos})
 
   return (
     <TableContainer component={Paper}>
-      <Table className={classes.table} aria-label="simple table">
+      <Table className={classes.table} aria-label="Platform annotation statistics">
         <TableHead>
           <TableRow>
             <TableCell>Time</TableCell>

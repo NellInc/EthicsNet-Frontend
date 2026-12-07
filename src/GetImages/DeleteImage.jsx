@@ -55,7 +55,7 @@ export default function DeleteImage({ title, id, image, deleteImage }) {
           <Button
             variant='outlined'
             onClick={handleCloseCancel}
-            color='default'
+            color='inherit'
           >
             Cancel
           </Button>

@@ -2,40 +2,49 @@ import { useSoftNavigate } from '../hooks/useSoftNavigate';
 // This component is a placeholder for the chrome extension to
 // take a screenshot of the youtube video
 
-import React, { useState, useEffect, useContext } from 'react';
-import {  } from 'react-router-dom';
+import React, { useState, useEffect, useContext, useRef } from 'react';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 
 import { VideoInfoContext } from '../Store';
-
 import { useStyles } from './style';
-// import { apiURL } from '../globals';
 import { Loader } from '../components';
+import { buildYouTubeEmbedUrl } from '../utils/security';
 
 function SaveVideoAction() {
   const { classes } = useStyles();
   const navigate = useSoftNavigate();
   const [loading, setLoading] = useState(true);
   const [videoInfo] = useContext(VideoInfoContext);
-  const [timedVideo, setTimeVideo] = useState('');
+  const [timedVideo, setTimedVideo] = useState('');
+  const timerRef = useRef(null);
 
   useEffect(() => {
     setLoading(false);
-    const { end, start, videoUrl } = videoInfo;
-    const minutesStart = start[0] * 10 + start[1] * 1;
-    const secondStart = start[3] * 10 + start[4] * 1 + minutesStart * 60;
-    const minutesEnd = end[0] * 10 + end[1] * 1;
-    const secondEnd = end[3] * 10 + end[4] * 1 + minutesEnd * 60;
+    if (!videoInfo || !videoInfo.videoUrl) {
+      setTimedVideo('');
+      return;
+    }
 
-    setTimeVideo(
-      `${videoUrl}?start=${secondStart}&end=${secondEnd}&autoplay=1`
-    );
+    const embedUrl = buildYouTubeEmbedUrl(videoInfo.videoUrl, {
+      start: videoInfo.start,
+      end: videoInfo.end,
+      autoplay: false,
+    });
+    setTimedVideo(embedUrl || '');
   }, [videoInfo]);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
 
   function handleSelectPersonClick() {
     setLoading(true);
-    setTimeout(() => {
+    timerRef.current = setTimeout(() => {
       navigate('/select-person-action');
     }, 3000);
   }
@@ -44,16 +53,15 @@ function SaveVideoAction() {
     return <Loader />;
   }
 
-  if (videoInfo.videoUrl) {
-    const { videoUrl } = videoInfo;
+  if (videoInfo?.videoUrl && timedVideo) {
     return (
       <div className={classes.root}>
-        <Typography variant='h4' className={classes.title}>
+        <Typography component='h1' variant='h4' className={classes.title}>
           Save video
         </Typography>
 
         <iframe
-          title={videoUrl}
+          title={videoInfo.title ? `Video clip: ${videoInfo.title}` : 'Video clip to annotate'}
           src={timedVideo}
           frameBorder='0'
           width='100%'
@@ -73,7 +81,6 @@ function SaveVideoAction() {
           </Typography>
         </div>
 
-        {/* when the user clicks this button I want to send a message to the chrome extension */}
         <Button
           onClick={handleSelectPersonClick}
           data-extension-person

@@ -1,22 +1,22 @@
 import { useSoftNavigate } from '../hooks/useSoftNavigate';
 import React, { useState, useEffect, useContext } from 'react';
-import {  } from 'react-router-dom';
 import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
 
-import { VideoInfoContext } from '../Store';
-
+import { VideoInfoContext, Notification } from '../Store';
 import { useStyles } from './style';
 import { apiFetch } from '../globals';
 import { Loader } from '../components';
 import RangeSlider from '../Slider';
+import { buildYouTubeEmbedUrl } from '../utils/security';
 
 function SaveVideo() {
   const { classes } = useStyles();
   const navigate = useSoftNavigate();
+  const notification = useContext(Notification);
   const [loading, setLoading] = useState(true);
   const [videoUrl, setVideoUrl] = useState('');
-  const [values, setValues] = React.useState({
+  const [values, setValues] = useState({
     title: '',
     description: '',
     start: '00:00',
@@ -27,60 +27,50 @@ function SaveVideo() {
   const [contentAction, setContentAction] = useState(50);
   const [toneForm, setToneForm] = useState(50);
 
-  const [videoInfo, setVideoInfo] = useContext(VideoInfoContext);
+  const [, setVideoInfo] = useContext(VideoInfoContext);
 
   const handleChange = name => event => {
-    setValues({ ...values, [name]: event.target.value });
+    setValues(prev => ({ ...prev, [name]: event.target.value }));
   };
 
-  const fetchData = async () => {
-    try {
-      const { token } = localStorage;
+  useEffect(() => {
+    let active = true;
 
-      const response = await apiFetch(`/api2/user`, {
-        method: 'GET',
-        mode: 'cors',
-        cache: 'no-cache',
-        credentials: 'same-origin',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-      });
+    async function fetchData() {
+      try {
+        const { token } = localStorage;
 
-      const data = await response.json();
+        const response = await apiFetch(`/api2/user`, {
+          method: 'GET',
+          mode: 'cors',
+          cache: 'no-cache',
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
-      if (response.status === 200) {
-        function youtube_parser(url) {
-          var regExp = /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))\??v?=?([^#&?]*).*/;
-          var match = url.match(regExp);
-          return match && match[7].length === 11 ? match[7] : false;
+        const data = await response.json();
+
+        if (active && response.status === 200) {
+          const embedUrl = buildYouTubeEmbedUrl(data?.user?.cachedVideo);
+          setVideoUrl(embedUrl || '');
         }
-
-        const url =
-          'https://www.youtube.com/embed/' +
-          youtube_parser(data.user.cachedVideo);
-
-        setVideoUrl(url);
+      } catch (error) {
+        console.error('there was an error -> ', error);
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
       }
-    } catch (error) {
-      console.error('there was an error -> ', error);
-    } finally {
-      setLoading(false);
     }
-  };
 
-  useEffect(() => {
     fetchData();
-    setLoading(false);
+    return () => {
+      active = false;
+    };
   }, []);
-
-  useEffect(() => {
-    console.log('state has changed!');
-    console.log('====================================');
-    console.log(videoInfo);
-    console.log('====================================');
-  }, [videoInfo]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -117,25 +107,27 @@ function SaveVideo() {
       });
 
       const json = await response.json();
+      const createdId = json?.videoCreated?._id;
 
-      // TODO: Add notification with the response
-      // console.log(json);
-      console.log('====================================');
-      console.log('Video saved -> ', json.videoCreated._id);
-      const { _id } = json.videoCreated;
-
-      localStorage.selectVideoId = _id;
-
-      // console.log('====================================');
-      // console.log('Video id -> ', _id);
-      // console.log('====================================');
-      // console.log('====================================');
-      // setVideoInfo({ ...values, videoUrl, _id });
-
-      // navigate('/user/videos'); // just for deployment
-      navigate('/save-video-action');
+      if (response.status === 200 && createdId) {
+        localStorage.setItem('selectVideoId', createdId);
+        navigate('/save-video-action');
+      } else if (typeof notification === 'function') {
+        notification(
+          json?.error || 'There was a problem saving the video',
+          'Error',
+          'danger'
+        );
+      }
     } catch (error) {
       console.error(error);
+      if (typeof notification === 'function') {
+        notification(
+          error.message || 'There was an error connecting to the server',
+          'Error',
+          'danger'
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -147,24 +139,18 @@ function SaveVideo() {
 
   return (
     <div className={classes.root}>
-      <h3 className={classes.title}>Save video</h3>
+      <h1 className={classes.title}>Save video</h1>
 
-      <iframe
-        title={videoUrl}
-        src={videoUrl}
-        // src="https://www.youtube.com/embed/keWi0PAodhw"
-        frameBorder='0'
-        width='100%'
-        height='500px'
-        allowFullScreen
-      ></iframe>
-      {/* <video
-        tabIndex='-1'
-        className='video-stream html5-main-video'
-        controlsList='nodownload'
-        style={{ width: '826px', height: '465px', left: '0px', top: '0px' }}
-        src='blob:https://www.youtube.com/21c81753-6f95-47f5-8440-e160b237e9fa'
-      ></video> */}
+      {videoUrl && (
+        <iframe
+          title='Cached video to annotate'
+          src={videoUrl}
+          frameBorder='0'
+          width='100%'
+          height='500px'
+          allowFullScreen
+        ></iframe>
+      )}
 
       <form
         className={classes.container}
@@ -181,24 +167,10 @@ function SaveVideo() {
           required
         />
 
-        {/* <MomentInput
-          // max={moment().add(5,'days')}
-          // min={moment()}
-          format='HH:mm'
-          options={true}
-          readOnly={false}
-          icon={false}
-          onChange={date => {
-            console.log(date);
-          }}
-        /> */}
-
         <TextField
-          id='time'
+          id='video-start'
           label='Video start'
           type='time'
-          // type='text'
-          // pattern='([1]?[0-9]|2[0-3]):[0-5][0-9]'
           value={values.start}
           onChange={handleChange('start')}
           className={classes.time}
@@ -206,7 +178,7 @@ function SaveVideo() {
         />
 
         <TextField
-          id='time'
+          id='video-end'
           label='Video end'
           type='time'
           value={values.end}
@@ -219,7 +191,7 @@ function SaveVideo() {
           id='standard-multiline-static'
           label='Video description'
           multiline
-          rows='4'
+          rows={4}
           value={values.description}
           className={classes.textField}
           onChange={handleChange('description')}
@@ -234,35 +206,6 @@ function SaveVideo() {
         />
 
         <RangeSlider range={toneForm} setValue={setToneForm} name='Tone/Form' />
-
-        {/* <FormControl className={classes.textField}>
-          <InputLabel htmlFor='category-simple'>Category</InputLabel>
-          <Select
-            required
-            value={values.category}
-            onChange={handleChange('category')}
-            inputProps={{
-              name: 'category',
-              id: 'category-simple',
-            }}
-          >
-            <MenuItem selected value='morally preferable'>
-              Morally preferable
-            </MenuItem>
-            <MenuItem value='morally unpreferable'>
-              Morally unpreferable
-            </MenuItem>
-            <MenuItem value='aesthetically preferable'>
-              Aesthetically preferable
-            </MenuItem>
-            <MenuItem value='aesthetically unpreferable'>
-              Aesthetically unpreferable
-            </MenuItem>
-            <MenuItem value='not unethical, but strange'>
-              Not unethical, but strange
-            </MenuItem>
-          </Select>
-        </FormControl> */}
 
         <Button
           type='submit'

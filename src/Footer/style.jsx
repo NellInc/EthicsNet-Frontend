@@ -11,6 +11,22 @@ export const useStyles = makeStyles()((theme) => ({
     fontSize: 14,
     padding: '10px 0',
   },
+  nav: {
+    margin: '8px 0',
+    display: 'flex',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: '4px',
+  },
+  link: {
+    color: '#ffffff',
+    textDecoration: 'underline',
+    display: 'inline-flex',
+    alignItems: 'center',
+    minHeight: '24px',
+    padding: '4px 6px',
+  },
   p: {
     margin: '12px 0',
   },

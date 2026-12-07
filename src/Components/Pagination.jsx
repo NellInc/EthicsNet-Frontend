@@ -1,12 +1,14 @@
-import React, { useEffect, useState, Fragment } from 'react';
+import React, { Fragment } from 'react';
 import PropTypes from 'prop-types';
 import Button from '@mui/material/Button';
 
 import { makeStyles } from 'tss-react/mui';
 
-export const useStyles = makeStyles()((theme) => ({
+export const useStyles = makeStyles()(() => ({
   pagination: {
     display: 'flex',
+    flexWrap: 'wrap',
+    gap: '8px',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -14,14 +16,10 @@ export const useStyles = makeStyles()((theme) => ({
 
 function Pagination({ setPage, setLoading, page, count }) {
   const { classes } = useStyles();
-  const [numPages, setNumPages] = useState(1);
-
-  useEffect(() => {
-    setNumPages(Math.ceil(count / 5));
-  }, [count]);
+  const numPages = Math.max(1, Math.ceil((Number(count) || 0) / 5));
 
   function handleNextPage() {
-    if (page * 5 < count) {
+    if (page < numPages) {
       setPage(page + 1);
       setLoading(true);
     }
@@ -35,23 +33,26 @@ function Pagination({ setPage, setLoading, page, count }) {
   }
 
   function handleLastPage() {
-    setPage(numPages);
-    setLoading(true);
+    if (page !== numPages) {
+      setPage(numPages);
+      setLoading(true);
+    }
   }
 
   function handleFirstPage() {
-    setPage(1);
-    setLoading(true);
+    if (page !== 1) {
+      setPage(1);
+      setLoading(true);
+    }
   }
 
   return (
-    <div className={classes.pagination}>
-      {page !== 1 && (
+    <nav className={classes.pagination} aria-label='Pagination'>
+      {page > 1 && (
         <Fragment>
           <Button
             color='primary'
             variant='outlined'
-            style={{ marginRight: '10px' }}
             onClick={handleFirstPage}
           >
             First Page
@@ -60,7 +61,6 @@ function Pagination({ setPage, setLoading, page, count }) {
           <Button
             color='primary'
             variant='outlined'
-            style={{ marginRight: '10px' }}
             onClick={handlePreviousPage}
           >
             Previous Page
@@ -68,16 +68,15 @@ function Pagination({ setPage, setLoading, page, count }) {
         </Fragment>
       )}
 
-      <span>
+      <span aria-live='polite'>
         {page} of {numPages}
       </span>
 
-      {page !== numPages && (
+      {page < numPages && (
         <Fragment>
           <Button
             color='primary'
             variant='outlined'
-            style={{ marginLeft: '10px' }}
             onClick={handleNextPage}
           >
             Next Page
@@ -85,14 +84,13 @@ function Pagination({ setPage, setLoading, page, count }) {
           <Button
             color='primary'
             variant='outlined'
-            style={{ marginLeft: '10px' }}
             onClick={handleLastPage}
           >
             Last Page
           </Button>
         </Fragment>
       )}
-    </div>
+    </nav>
   );
 }
 

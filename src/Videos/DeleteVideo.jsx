@@ -36,7 +36,6 @@ export default function DeleteVideo({ title, id, video, deleteVideo }) {
       <Dialog
         open={open}
         TransitionComponent={Transition}
-        keepMounted
         onClose={handleCloseCancel}
         aria-labelledby='alert-dialog-slide-title'
         aria-describedby='alert-dialog-slide-description'
@@ -55,7 +54,7 @@ export default function DeleteVideo({ title, id, video, deleteVideo }) {
           <Button
             variant='outlined'
             onClick={handleCloseCancel}
-            color='default'
+            color='inherit'
           >
             Cancel
           </Button>

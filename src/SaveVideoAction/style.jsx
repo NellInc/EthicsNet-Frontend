@@ -23,6 +23,6 @@ export const useStyles = makeStyles()((theme) => ({
   imgWrapper: {
     display: 'flex',
     justifyContent: 'center',
-    alginItems: 'center',
+    alignItems: 'center',
   },
 }));

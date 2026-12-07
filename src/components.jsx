@@ -4,11 +4,7 @@ import { Link } from 'react-router-dom';
 import { makeStyles } from 'tss-react/mui';
 import CircularProgress from '@mui/material/CircularProgress';
 
-const useStyles = makeStyles()((theme) => ({
-  link: {
-    color: 'inherit',
-    textDecoration: 'none',
-  },
+const useStyles = makeStyles()(() => ({
   button: {
     marginRight: '10px',
   },
@@ -28,19 +24,20 @@ export function LinkBtn(props) {
       className={classes.button}
       variant={props.variant}
       color={props.color}
+      component={Link}
+      viewTransition
+      to={props.to}
     >
-      <Link viewTransition className={classes.link} to={props.to}>
-        {props.name}
-      </Link>
+      {props.name}
     </Button>
   );
 }
 
-export function Loader(props) {
+export function Loader() {
   const { classes } = useStyles();
   return (
-    <div className={classes.loaderWrapper}>
-      <CircularProgress />
+    <div className={classes.loaderWrapper} role='status' aria-live='polite'>
+      <CircularProgress aria-label='Loading' />
     </div>
   );
 }

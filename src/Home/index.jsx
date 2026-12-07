@@ -9,12 +9,14 @@ function Home() {
   const { classes } = useStyles();
 
   useEffect(() => {
-    document.title = 'EthicsNet - Home ';
+    document.title = 'EthicsNet - Home';
   }, []);
+
+  const buttonSpacing = { marginRight: '10px', marginBottom: '10px' };
 
   return (
     <div className={classes.root}>
-      <Typography className={classes.title} variant='h5' gutterBottom>
+      <Typography className={classes.title} component='h1' variant='h5' gutterBottom>
         EthicsNet
       </Typography>
       <Typography variant='body1' gutterBottom>
@@ -23,67 +25,74 @@ function Home() {
       <Button
         color='primary'
         variant='outlined'
-        style={{ marginRight: '10px' }}
+        style={buttonSpacing}
+        component={Link}
+        viewTransition
+        to='/profile/annotations'
       >
-        <Link viewTransition className={classes.link} to='/profile/annotations'>
-          Texts
-        </Link>
+        Texts
       </Button>
       <Button
         color='primary'
         variant='outlined'
-        style={{ marginRight: '10px' }}
+        style={buttonSpacing}
+        component={Link}
+        viewTransition
+        to='/user/images'
       >
-        <Link viewTransition className={classes.link} to='/user/images'>
-          Images
-        </Link>
-      </Button>
-
-      <Button
-        color='primary'
-        variant='outlined'
-        style={{ marginRight: '10px' }}
-      >
-        <Link viewTransition className={classes.link} to='/user/videos'>
-          Videos
-        </Link>
-      </Button>
-      <Button
-        color='primary'
-        variant='outlined'
-        style={{ marginRight: '10px' }}
-      >
-        <Link viewTransition className={classes.link} to='/annotations/new'>
-          Insert new text annotation
-        </Link>
-      </Button>
-      <Button
-        color='primary'
-        variant='outlined'
-        style={{ marginRight: '10px' }}
-      >
-        <Link viewTransition className={classes.link} to='/save-upload-image'>
-          Upload image annotation
-        </Link>
-      </Button>
-      <Button
-        color='primary'
-        variant='outlined'
-        style={{ marginRight: '10px' }}
-      >
-        <Link viewTransition className={classes.link} to='/profile'>
-          Profile
-        </Link>
+        Images
       </Button>
 
       <Button
         color='primary'
         variant='outlined'
-        style={{ marginRight: '10px' }}
+        style={buttonSpacing}
+        component={Link}
+        viewTransition
+        to='/user/videos'
       >
-        <Link viewTransition className={classes.link} to='/how-to-use'>
-          How to use it
-        </Link>
+        Videos
+      </Button>
+      <Button
+        color='primary'
+        variant='outlined'
+        style={buttonSpacing}
+        component={Link}
+        viewTransition
+        to='/annotations/new'
+      >
+        Insert new text annotation
+      </Button>
+      <Button
+        color='primary'
+        variant='outlined'
+        style={buttonSpacing}
+        component={Link}
+        viewTransition
+        to='/save-upload-image'
+      >
+        Upload image annotation
+      </Button>
+      <Button
+        color='primary'
+        variant='outlined'
+        style={buttonSpacing}
+        component={Link}
+        viewTransition
+        to='/profile'
+      >
+        Profile
+      </Button>
+
+      <Button
+        color='primary'
+        variant='outlined'
+        style={buttonSpacing}
+        component={Link}
+        viewTransition
+        to='/how-to-use'
+      >
+        How to use it
       </Button>
     </div>
   );

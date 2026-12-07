@@ -29,7 +29,6 @@ function NewAnotation() {
 
   const handleSubmit = async e => {
     e.preventDefault();
-
     setLoading(true);
 
     const { token, userId } = localStorage;
@@ -40,8 +39,6 @@ function NewAnotation() {
       content: anotation,
       authorId: userId,
     };
-
-    // sao pessoas reais, é assim que eu quero me entregar a uma dor quando eu to sentindo
 
     try {
       const response = await apiFetch(`/api2/text`, {
@@ -62,10 +59,11 @@ function NewAnotation() {
         notification('annotation created!');
         navigate('/profile/annotations');
       } else {
-        console.error('error while fetching data!');
+        notification('There was a problem creating the annotation', 'Error', 'danger');
       }
     } catch (error) {
       console.error('there was an error ->', error);
+      notification(error.message || 'There was an error connecting to the server', 'Error', 'danger');
     } finally {
       setLoading(false);
     }
@@ -77,7 +75,7 @@ function NewAnotation() {
 
   return (
     <div className={classes.root}>
-      <Typography variant='h6' gutterBottom>
+      <Typography component='h1' variant='h6' gutterBottom>
         Create a new annotation
       </Typography>
 
@@ -91,7 +89,7 @@ function NewAnotation() {
           margin='normal'
           required
           multiline
-          rows='5'
+          rows={5}
         />
 
         <RangeSlider
@@ -110,10 +108,14 @@ function NewAnotation() {
         >
           Save
         </Button>
-        <Button color='secondary' type='button' variant='outlined'>
-          <Link viewTransition className={classes.link} to='/'>
-            Cancel
-          </Link>
+        <Button
+          color='secondary'
+          variant='outlined'
+          component={Link}
+          viewTransition
+          to='/'
+        >
+          Cancel
         </Button>
       </form>
     </div>

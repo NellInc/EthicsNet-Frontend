@@ -56,21 +56,33 @@ const videoTitles = [
 ];
 
 export const textSteps = textTitles.map((text, index) => (
-  <Steps key={index} img={txt[index]}>
+  <Steps
+    key={index}
+    img={txt[index]}
+    alt={`Text annotation tutorial step ${index + 1}`}
+  >
     <span>{index + 1} - </span>
     {text}
   </Steps>
 ));
 
 export const imageSteps = imageTitles.map((image, index) => (
-  <Steps key={index} img={img[index]}>
+  <Steps
+    key={index}
+    img={img[index]}
+    alt={`Image annotation tutorial step ${index + 1}`}
+  >
     <span>{index + 1} - </span>
     {image}
   </Steps>
 ));
 
 export const videoSteps = videoTitles.map((video, index) => (
-  <Steps key={index} img={vi[index]}>
+  <Steps
+    key={index}
+    img={vi[index]}
+    alt={`Video annotation tutorial step ${index + 1}`}
+  >
     <span>{index + 1} - </span>
     {video}
   </Steps>

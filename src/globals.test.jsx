@@ -59,3 +59,31 @@ test('development retains the existing local endpoint', async () => {
   await apiFetch('/auth/login', {});
   expect(fetch).toHaveBeenCalledWith('http://localhost/auth/login', {});
 });
+
+test('axios client omits Bearer undefined when logged out and attaches token when present', async () => {
+  localStorage.clear();
+  const { default: api } = await client('https://api.example');
+  const adapter = vi.fn(async config => ({ config, status: 200, data: { message: 'ok' } }));
+
+  await api.get('/healthcheck', { adapter });
+  expect(adapter.mock.calls[0][0].headers.Authorization).toBeUndefined();
+
+  localStorage.setItem('token', 'jwt-token-123');
+  await api.get('/api2/user', { adapter });
+  expect(adapter.mock.calls[1][0].headers.Authorization).toBe('Bearer jwt-token-123');
+  localStorage.clear();
+});
+
+test('axios error interceptor handles non-JSON gateway responses without throwing TypeError', async () => {
+  const { default: api } = await client('https://api.example');
+  const adapter = vi.fn(async config => {
+    const err = new Error('Bad Gateway');
+    err.config = config;
+    err.response = { status: 502, data: '<html>502 Bad Gateway</html>' };
+    throw err;
+  });
+
+  await expect(api.get('/api2/user', { adapter })).rejects.toThrow(
+    'There was an error processing your request'
+  );
+});

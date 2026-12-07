@@ -1,20 +1,21 @@
 import React from 'react';
-// nunca perca dinheiro
-// todo sucesso da noite pro dia, tbm some do dia pra noite
-// somos livres na escolha mas escravos na consequencia
 
 import { useStyles } from './style';
 import Category from '../Components/Category';
 import DeleteVideo from './DeleteVideo';
 import EditVideo from './EditVideo';
+import {
+  buildYouTubeEmbedUrl,
+  safeExternalUrl,
+  safeImageSrc,
+} from '../utils/security';
 
-function Video({ el, youtube_parser, deleteVideo, editVideo }) {
+function Video({ el, deleteVideo, editVideo }) {
   const { classes } = useStyles();
   const {
     _id,
     title,
     videoUrl,
-    // category,
     videoStart,
     videoEnd,
     description,
@@ -23,29 +24,41 @@ function Video({ el, youtube_parser, deleteVideo, editVideo }) {
     toneForm,
   } = el;
 
+  const embedUrl = buildYouTubeEmbedUrl(videoUrl, {
+    start: videoStart,
+    end: videoEnd,
+    autoplay: false,
+  });
+  const safeUrl = safeExternalUrl(videoUrl);
+  const safePersonImg = safeImageSrc(selectedPerson);
+
   return (
-    <div key={_id} className={classes.video}>
-      <iframe
-        title={_id}
-        src={
-          'https://www.youtube.com/embed/' +
-          youtube_parser(videoUrl) +
-          '?start=11&end=1&autoplay=1'
-        }
-        width='100%'
-        height='500px'
-        frameBorder='0'
-        allowFullScreen
-      ></iframe>
+    <div className={classes.video}>
+      {embedUrl && (
+        <iframe
+          title={title ? `Annotated video: ${title}` : `Annotated video ${_id}`}
+          src={embedUrl}
+          width='100%'
+          height='500px'
+          frameBorder='0'
+          allowFullScreen
+        ></iframe>
+      )}
 
-      <h3>{title}</h3>
+      <h2>{title}</h2>
 
-      <p>
-        Url:{' '}
-        <a href={videoUrl} target='_blank' rel='noopener noreferrer'>
-          {videoUrl}
-        </a>
-      </p>
+      {videoUrl && (
+        <p>
+          Url:{' '}
+          {safeUrl ? (
+            <a href={safeUrl} target='_blank' rel='noopener noreferrer'>
+              {videoUrl}
+            </a>
+          ) : (
+            <span>{videoUrl}</span>
+          )}
+        </p>
+      )}
       <p>Start: {videoStart} </p>
       <p>End: {videoEnd}</p>
       <p>
@@ -55,7 +68,14 @@ function Video({ el, youtube_parser, deleteVideo, editVideo }) {
       <hr className={classes.hr} />
 
       <p>Person doing the action: </p>
-      <img src={selectedPerson} alt='' srcSet='' />
+      {safePersonImg ? (
+        <img
+          src={safePersonImg}
+          alt={title ? `Selected person in ${title}` : 'Selected person doing the action'}
+        />
+      ) : (
+        <p>No person snapshot recorded.</p>
+      )}
 
       <hr className={classes.hr} />
 
@@ -68,15 +88,10 @@ function Video({ el, youtube_parser, deleteVideo, editVideo }) {
 
       <hr className={classes.hr} />
 
-      {/* <Button variant='outlined' color='secondary'>
-        Delete
-      </Button> */}
-
       <div className={classes.buttons}>
         <DeleteVideo
           title={title}
           id={_id}
-          // video={video}
           deleteVideo={deleteVideo}
         />
 

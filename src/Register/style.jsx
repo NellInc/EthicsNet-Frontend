@@ -5,6 +5,11 @@ export const useStyles = makeStyles()((theme) => ({
     marginLeft: theme.spacing(1),
     marginRight: theme.spacing(1),
     width: '47%',
+    '@media (max-width:600px)': {
+      width: '100%',
+      marginLeft: 0,
+      marginRight: 0,
+    },
   },
   submit: {
     marginTop: '20px',

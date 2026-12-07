@@ -37,11 +37,18 @@ base.interceptors.request.use(
   config => {
     config.url = apiTarget(config.url);
     delete config.baseURL;
-    config.headers = {
+    const token =
+      typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function'
+        ? localStorage.getItem('token')
+        : localStorage?.token;
+    const headers = {
       ...config.headers,
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${localStorage.token}`,
     };
+    if (typeof token === 'string' && token.trim() !== '' && headers.Authorization === undefined) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+    config.headers = headers;
     return config;
   },
   error => Promise.reject(error)
@@ -50,8 +57,7 @@ base.interceptors.request.use(
 // Handling errors
 base.interceptors.response.use(
   response => {
-    // response.message = 'There was an error processing your request ...'
-    if (response.status === 200) {
+    if (response.status === 200 && response.data && typeof response.data === 'object') {
       response.message = response.data.message;
     }
     return response;
@@ -59,7 +65,7 @@ base.interceptors.response.use(
   error => {
     if (!error.response) {
       error.message = 'There was an error connecting to the server';
-    } else if (error.response.data.error) {
+    } else if (error.response.data?.error) {
       error.message = error.response.data.error;
     } else {
       error.message = 'There was an error processing your request';

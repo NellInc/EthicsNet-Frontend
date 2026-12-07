@@ -5,6 +5,11 @@ export const useStyles = makeStyles()((theme) => ({
     marginLeft: theme.spacing(1),
     marginRight: theme.spacing(1),
     width: '47%',
+    '@media (max-width:600px)': {
+      width: '100%',
+      marginLeft: 0,
+      marginRight: 0,
+    },
   },
   submit: {
     marginTop: '20px',
@@ -17,12 +22,15 @@ export const useStyles = makeStyles()((theme) => ({
     alignItems: 'center',
   },
   link: {
-    color: 'blue',
+    color: '#0b57d0',
+    textDecoration: 'underline',
+    display: 'inline-block',
+    padding: '4px 2px',
     '&:hover': {
       cursor: 'pointer',
     },
   },
   account: {
     fontSize: 15,
-  }
+  },
 }));

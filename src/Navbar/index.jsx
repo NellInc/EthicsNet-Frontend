@@ -3,9 +3,6 @@ import React, { useEffect, useContext, useState } from 'react';
 import AppBar from '@mui/material/AppBar';
 import Toolbar from '@mui/material/Toolbar';
 import Button from '@mui/material/Button';
-import IconButton from '@mui/material/IconButton';
-import MenuIcon from '@mui/icons-material/Menu';
-
 import { Link } from 'react-router-dom';
 
 import { Loading } from '../Store';
@@ -18,11 +15,18 @@ function Navbar() {
 
   const [isAdmin, setAdmin] = useState(false);
   const setLoading = useContext(Loading)[1];
+  const isLogged = localStorage.getItem('isLogged') === 'true';
 
   useEffect(() => {
+    let active = true;
+
     async function getUserData() {
       try {
-        const { token } = localStorage;
+        const token = localStorage.getItem('token');
+        if (!token) {
+          if (active) setAdmin(false);
+          return;
+        }
 
         const response = await apiFetch(`/api2/user`, {
           method: 'GET',
@@ -36,60 +40,61 @@ function Navbar() {
         });
 
         const data = await response.json();
-        setAdmin(data.user.isAdmin);
-      } catch (error) {
-        console.log('error on the navbar -> ', error);
+        const isSuccess =
+          response &&
+          response.ok !== false &&
+          (response.status === undefined || (response.status >= 200 && response.status < 300));
+        if (active) {
+          setAdmin(Boolean(isSuccess && data?.user?.isAdmin));
+        }
+      } catch {
+        if (active) setAdmin(false);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
-    if (localStorage.isLogged === 'true') {
+
+    if (isLogged) {
       getUserData();
     } else {
       setLoading(false);
     }
-  }, [setLoading]);
+
+    return () => {
+      active = false;
+    };
+  }, [isLogged, setLoading]);
 
   const handleLogout = () => {
     navigate('/logged-out');
   };
 
   return (
-    <div className={classes.root}>
+    <header className={classes.root}>
       <AppBar position='static'>
-        <Toolbar>
-          <IconButton
-            edge='start'
-            className={classes.menuButton}
-            color='inherit'
-            aria-label='menu'
-          >
-            <MenuIcon />
-          </IconButton>
-          <Link viewTransition color='inherit' className={classes.title} to='/'>
+        <Toolbar component='nav' aria-label='Primary navigation'>
+          <Link viewTransition className={classes.title} to='/'>
             Home
           </Link>
 
-          {/* There's no distraction to mask what is real */}
-          {isAdmin && localStorage.isLogged === 'true' && (
-            <Button color='inherit'>
-              <Link viewTransition className={classes.link} to='/admin'>
-                Admin
-              </Link>
+          {isAdmin && isLogged && (
+            <Button color='inherit' component={Link} viewTransition to='/admin'>
+              Admin
             </Button>
           )}
 
-          {localStorage.isLogged === 'true' ? (
+          {isLogged ? (
             <>
-              <Button color='inherit'>
-                <Link viewTransition className={classes.link} to='/profile'>
-                  Profile
-                </Link>
+              <Button color='inherit' component={Link} viewTransition to='/profile'>
+                Profile
               </Button>
-              <Button color='inherit'>
-                <Link viewTransition className={classes.link} to='/profile/annotations'>
-                  Text annotations
-                </Link>
+              <Button
+                color='inherit'
+                component={Link}
+                viewTransition
+                to='/profile/annotations'
+              >
+                Text annotations
               </Button>
               <Button color='inherit' onClick={handleLogout}>
                 Logout
@@ -97,28 +102,22 @@ function Navbar() {
             </>
           ) : (
             <>
-              <Button color='inherit'>
-                <Link viewTransition className={classes.link} to='/login'>
-                  Log in
-                </Link>
+              <Button color='inherit' component={Link} viewTransition to='/login'>
+                Log in
               </Button>
 
-              <Button color='inherit'>
-                <Link viewTransition className={classes.link} to='/register'>
-                  Register
-                </Link>
+              <Button color='inherit' component={Link} viewTransition to='/register'>
+                Register
               </Button>
             </>
           )}
 
-          <Button color='inherit'>
-            <Link viewTransition className={classes.link} to='/about'>
-              About
-            </Link>
+          <Button color='inherit' component={Link} viewTransition to='/about'>
+            About
           </Button>
         </Toolbar>
       </AppBar>
-    </div>
+    </header>
   );
 }
 
