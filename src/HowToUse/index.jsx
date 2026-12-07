@@ -1,6 +1,5 @@
 import { useSoftNavigate } from '../hooks/useSoftNavigate';
 import React, { Fragment } from 'react';
-import {  } from 'react-router-dom';
 import Typography from '@mui/material/Typography';
 import Link from '@mui/material/Link';
 import Button from '@mui/material/Button';
@@ -25,7 +24,7 @@ function HowToUse() {
 
   return (
     <Fragment>
-      <Typography variant='h4' className={classes.title}>
+      <Typography component='h1' variant='h4' className={classes.title}>
         EthicsNet extension
       </Typography>
 
@@ -34,17 +33,17 @@ function HowToUse() {
         use the extension to annotate text, images and videos from the web!
       </Typography>
 
-      <Typography variant='h5' className={classes.title}>
+      <Typography component='h2' variant='h5' className={classes.title}>
         First steps
       </Typography>
 
       <Typography className={classes.steps} variant='body1'>
         <span className={classes.numbers}>1 - </span>Download the chome
         extension from the{' '}
-        <Link viewTransition
+        <Link
           href={webStoreLink}
           target='_blank'
-          rel='noreferrer'
+          rel='noopener noreferrer'
           className={classes.link}
         >
           chrome web store
@@ -54,10 +53,10 @@ function HowToUse() {
 
       <Typography className={classes.steps} variant='body1'>
         <span className={classes.numbers}>2 - </span>Create an account on{' '}
-        <Link viewTransition
+        <Link
           href={extensionLink}
           target='_blank'
-          rel='noreferrer'
+          rel='noopener noreferrer'
           className={classes.link}
         >
           the EthicsNet website.

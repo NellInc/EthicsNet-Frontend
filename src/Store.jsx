@@ -1,21 +1,21 @@
-import React, { useState, createContext } from 'react';
-import { createTheme } from '@mui/material/styles';
-import { ThemeProvider } from '@mui/material/styles';
+import React, { useState, useCallback, createContext } from 'react';
+import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { Toaster, toast } from 'sonner';
 
 const theme = createTheme({
   palette: {
     primary: { main: 'rgb(49, 54, 57)' },
-    secondary: { main: '#11cb5f' },
+    // WCAG 2.2 AA: #0b6e36 achieves 6.37:1 contrast against #ffffff (up from 2.13:1)
+    secondary: { main: '#0b6e36' },
   },
 });
 
-// this is the default value
-export const IsLogged = createContext(localStorage.isLogged);
-export const Loading = createContext(true);
-export const Notification = createContext('bla');
-export const ImageToSave = createContext('');
-export const VideoInfoContext = createContext({});
+// Safe shape-consistent fallback defaults when components mount outside <Store>
+export const IsLogged = createContext([localStorage.isLogged, () => {}]);
+export const Loading = createContext([true, () => {}]);
+export const Notification = createContext(() => {});
+export const ImageToSave = createContext(['', () => {}]);
+export const VideoInfoContext = createContext([{}, () => {}]);
 
 function Store({ children }) {
   const [isLogged, setIsLogged] = useState(localStorage.isLogged);
@@ -23,13 +23,13 @@ function Store({ children }) {
   const [image, setImage] = useState('');
   const [videoInfo, setVideoInfo] = useState({});
 
-  const addNotification = (message, title = '', type = 'success') => {
+  const addNotification = useCallback((message, title = '', type = 'success') => {
     if (type === 'danger' || type === 'error') {
       toast.error(title ? `${title}: ${message}` : message);
     } else {
       toast.success(message);
     }
-  };
+  }, []);
 
   return (
     <Loading.Provider value={[loading, setLoading]}>

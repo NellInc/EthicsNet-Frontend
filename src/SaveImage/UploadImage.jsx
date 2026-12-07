@@ -1,53 +1,19 @@
-// import React from 'react';
-// import ImageUploader from 'react-images-upload';
-
-// export default class UploadImage extends React.Component {
-
-//     constructor(props) {
-//         super(props);
-//          this.state = { pictures: [] };
-//          this.onDrop = this.onDrop.bind(this);
-//     }
-
-//     onDrop(picture) {
-//         this.setState({
-//             pictures: this.state.pictures.concat(picture),
-//         });
-
-//         console.log('====================================');
-//         console.log('pictures -> ', this.state.pictures);
-//         console.log('====================================');
-//     }
-
-//     render() {
-//         return (
-//             <ImageUploader
-//                 withIcon={true}
-//                 buttonText='Choose images'
-//                 onChange={this.onDrop}
-//                 imgExtension={['.jpg', '.gif', '.png', '.gif']}
-//                 maxFileSize={5242880}
-//             />
-//         );
-//     }
-// }
-
 import React from 'react';
-
 import FileBase64 from 'react-file-base64';
 
 export default class UploadImage extends React.Component {
-  constructor() {
-    super();
+  constructor(props) {
+    super(props);
     this.state = {
       files: {},
     };
   }
 
-  // Callback~
   getFiles(files) {
-    this.setState({ files: files });
-    this.props.getImage(files.base64);
+    this.setState({ files });
+    if (typeof this.props.getImage === 'function') {
+      this.props.getImage(files.base64);
+    }
   }
 
   render() {
@@ -60,14 +26,16 @@ export default class UploadImage extends React.Component {
         }}
       >
         <FileBase64 multiple={false} onDone={this.getFiles.bind(this)} />
-        <img
-          style={{
-            maxWidth: '100%',
-          }}
-          src={this.state.files.base64}
-          alt=''
-          srcSet=''
-        />
+        {this.state.files.base64 && (
+          <img
+            style={{
+              maxWidth: '100%',
+              marginTop: '12px',
+            }}
+            src={this.state.files.base64}
+            alt='Uploaded preview'
+          />
+        )}
       </div>
     );
   }

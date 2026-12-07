@@ -39,29 +39,27 @@ export const useStyles = makeStyles()((theme) => ({
   },
   bar: {
     margin: '20px auto',
-    width: '625px'
-
+    width: '100%',
+    maxWidth: '625px',
   },
   hr: {
     backgroundColor: '#aaa',
     margin: '0 0 20px 0',
   },
   rangeMargin: {
-    // marginRight: '80px',
-    // display: 'flex',
-    // alignItems: 'center',
     flexGrow: 1,
     flexBasis: 0,
-    
   },
   marksWrapper: {
     display: 'flex',
     justifyContent: 'center',
-    width: 790,
-    margin: 'auto'
+    width: '100%',
+    maxWidth: 790,
+    margin: 'auto',
   },
   marks: {
     display: 'flex',
+    flexWrap: 'wrap',
     width: '100%',
   },
   content: {

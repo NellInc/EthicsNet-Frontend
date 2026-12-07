@@ -4,6 +4,7 @@ import { useStyles } from './style';
 import DeleteImage from './DeleteImage';
 import EditImage from './EditImage';
 import Category from '../Components/Category';
+import { safeExternalUrl, safeImageSrc } from '../utils/security';
 
 function Image({ el, deleteImage, editImage }) {
   const { classes } = useStyles();
@@ -18,17 +19,35 @@ function Image({ el, deleteImage, editImage }) {
     toneForm,
   } = el;
 
+  const safeSrc = safeImageSrc(image);
+  const safeFont = safeExternalUrl(imageFont);
+
   return (
     <div className={classes.image}>
       <p className={classes.title}>{title}</p>
       <hr className={classes.hr} />
       <div className={classes.imgWrapper}>
-        <img className={classes.img} src={image} alt='' />
+        {safeSrc && (
+          <img
+            className={classes.img}
+            src={safeSrc}
+            alt={title || 'Annotated image'}
+          />
+        )}
       </div>
       <hr className={classes.hr} />
-      <p className={classes.font}>
-        Font: <a href={imageFont}>{imageFont}</a>
-      </p>
+      {imageFont && (
+        <p className={classes.font}>
+          Font:{' '}
+          {safeFont ? (
+            <a href={safeFont} target='_blank' rel='noopener noreferrer'>
+              {imageFont}
+            </a>
+          ) : (
+            <span>{imageFont}</span>
+          )}
+        </p>
+      )}
 
       <p className={classes.description}>{description}</p>
 
@@ -47,13 +66,13 @@ function Image({ el, deleteImage, editImage }) {
         <DeleteImage
           title={title}
           id={_id}
-          image={image}
+          image={safeSrc}
           deleteImage={deleteImage}
         />
         <EditImage
           title={title}
           id={_id}
-          image={image}
+          image={safeSrc}
           editImage={editImage}
           contentAction={contentAction}
           toneForm={toneForm}

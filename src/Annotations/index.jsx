@@ -1,6 +1,5 @@
 import { useSoftNavigate } from '../hooks/useSoftNavigate';
 import React, { useState, useEffect, useContext } from 'react';
-import {  } from 'react-router-dom';
 import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
 
@@ -24,7 +23,7 @@ function Anotations() {
   const [count, setCount] = useState(0);
 
   function filterAnotations(idRemoved) {
-    setAnotations(anotations.filter(el => el._id !== idRemoved));
+    setAnotations(prev => prev.filter(el => el._id !== idRemoved));
   }
 
   function handleClose() {
@@ -36,9 +35,8 @@ function Anotations() {
     async function getUserData() {
       try {
         const { data } = await API.get(`/api2/text/page/${page}`);
-        setAnotations(data.anotations);
-        setCount(data.count);
-        setLoading(false);
+        setAnotations(Array.isArray(data?.anotations) ? data.anotations : []);
+        setCount(Number(data?.count) || 0);
       } catch (error) {
         notification(error.message, 'Error', 'danger');
       } finally {
@@ -46,12 +44,11 @@ function Anotations() {
       }
     }
     getUserData();
-    // if you place 'loading' here it will run twice (make 2 api calls)
-  }, [page, loading, notification]);
+  }, [page, notification]);
 
   const handleAnotationClick = (id, type) => {
     if (type === 'edit') {
-      navigate(`/profile/annotations/edit/${id}`);
+      navigate(`/profile/annotations/edit/${encodeURIComponent(id)}`);
     } else if (type === 'delete') {
       setIdToDelete(id);
       setOpen(true);
@@ -61,10 +58,10 @@ function Anotations() {
   async function editAnnotation(id, values) {
     setLoading(true);
     try {
-      await API.put(`/api2/text/${id}`, values);
+      await API.put(`/api2/text/${encodeURIComponent(id)}`, values);
       const { data } = await API.get(`/api2/text/page/${page}`);
-      setAnotations(data.anotations);
-      setCount(data.count);
+      setAnotations(Array.isArray(data?.anotations) ? data.anotations : []);
+      setCount(Number(data?.count) || 0);
     } catch (error) {
       notification(error.message, 'Error', 'danger');
     } finally {
@@ -74,8 +71,8 @@ function Anotations() {
 
   if (loading) {
     return (
-      <div className={classes.loaderWrapper}>
-        <CircularProgress />
+      <div className={classes.loaderWrapper} role='status' aria-live='polite'>
+        <CircularProgress aria-label='Loading annotations' />
       </div>
     );
   }
@@ -83,7 +80,7 @@ function Anotations() {
   if (!anotations.length) {
     return (
       <div>
-        <div style={{ textAlign: 'center' }}>
+        <div style={{ textAlign: 'center', marginBottom: '12px' }}>
           you haven't annotated any text yet...
         </div>
         <Button
@@ -99,7 +96,7 @@ function Anotations() {
 
   return (
     <div>
-      <h3 className={classes.title}>Annotations</h3>
+      <h1 className={classes.title}>Annotations</h1>
       <div>
         {anotations.map(el => (
           <Annotation

@@ -10,10 +10,10 @@ import SentimentSatisfiedIcon from '@mui/icons-material/SentimentSatisfied';
 import SentimentSatisfiedAltIcon from '@mui/icons-material/SentimentSatisfiedAlt';
 import SentimentVerySatisfiedIcon from '@mui/icons-material/SentimentVerySatisfied';
 
-const useStyles = makeStyles()((theme) => ({
+const useStyles = makeStyles()(() => ({
   root: {
     width: '100%',
-    minWidth: '864px',
+    boxSizing: 'border-box',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -21,15 +21,14 @@ const useStyles = makeStyles()((theme) => ({
     marginBottom: 20,
   },
   wrapper: {
-    width: '90%',
+    width: '92%',
   },
   rangeMargin: {
-    // marginRight: '80px',
     display: 'flex',
     alignItems: 'center',
-
     flexGrow: 1,
     flexBasis: 0,
+    minWidth: '56px',
     textAlign: 'center',
     justifyContent: 'center',
   },
@@ -39,6 +38,8 @@ const useStyles = makeStyles()((theme) => ({
   },
   marks: {
     display: 'flex',
+    flexWrap: 'wrap',
+    gap: '4px',
     width: '100%',
   },
   rangeWidth: {
@@ -46,7 +47,8 @@ const useStyles = makeStyles()((theme) => ({
     justifyContent: 'center',
   },
   slider: {
-    width: '625px',
+    width: '100%',
+    maxWidth: '625px',
     marginTop: 10,
   },
   hr: {
@@ -67,6 +69,7 @@ export default function CustomizedSlider({ range, setValue, name }) {
   const handleChange = (e, newValue) => {
     setValue(newValue);
   };
+  const numericRange = typeof range === 'number' && Number.isFinite(range) ? range : 50;
 
   return (
     <Paper className={classes.root}>
@@ -75,37 +78,36 @@ export default function CustomizedSlider({ range, setValue, name }) {
 
         <hr className={classes.hr} />
 
-        {/* migrate this to a component */}
         <div className={classes.marksWrapper}>
           <div className={classes.marks}>
             <span className={classes.rangeMargin}>
               <div className={classes.iconWrapper}>
                 <span>Very dispreferable</span>
-                <SentimentVeryDissatisfiedIcon />
+                <SentimentVeryDissatisfiedIcon aria-hidden='true' />
               </div>
             </span>
             <span className={classes.rangeMargin}>
               <div className={classes.iconWrapper}>
                 <span>Not ok</span>
-                <SentimentDissatisfiedIcon />
+                <SentimentDissatisfiedIcon aria-hidden='true' />
               </div>
             </span>
             <span className={classes.rangeMargin}>
               <div className={classes.iconWrapper}>
                 <span>Neutral</span>
-                <SentimentSatisfiedIcon />
+                <SentimentSatisfiedIcon aria-hidden='true' />
               </div>
             </span>
             <span className={classes.rangeMargin}>
               <div className={classes.iconWrapper}>
                 <span>Ok</span>
-                <SentimentSatisfiedAltIcon />
+                <SentimentSatisfiedAltIcon aria-hidden='true' />
               </div>
             </span>
             <span className={classes.rangeMargin}>
               <div className={classes.iconWrapper}>
                 <span>Very preferable</span>
-                <SentimentVerySatisfiedIcon />
+                <SentimentVerySatisfiedIcon aria-hidden='true' />
               </div>
             </span>
           </div>
@@ -114,13 +116,11 @@ export default function CustomizedSlider({ range, setValue, name }) {
         <div className={classes.rangeWidth}>
           <Slider
             className={classes.slider}
-            aria-label='tone/form'
-            defaultValue={range}
+            aria-label={name || 'Rating'}
+            value={numericRange}
             onChange={handleChange}
           />
         </div>
-
-        <div className={classes.margin} />
       </div>
     </Paper>
   );

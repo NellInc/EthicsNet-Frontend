@@ -1,15 +1,16 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { Helmet } from 'react-helmet-async';
 
 import Pagination from '../Components/Pagination';
 import { useStyles } from './style';
 import { Loader } from '../components';
 import { Notification } from '../Store';
 import API from '../globals';
+import { parseYouTubeId } from '../utils/security';
+import { setPageMetadata } from '../utils/seo';
 
 import Video from './Video';
 
-function Videos(props) {
+function Videos() {
   const { classes } = useStyles();
 
   const notification = useContext(Notification);
@@ -21,12 +22,18 @@ function Videos(props) {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
+    setPageMetadata({
+      title: `EthicsNet - Videos - ${page}`,
+      robots: 'noindex, nofollow',
+    });
+  }, [page]);
+
+  useEffect(() => {
     async function getVideoData() {
       try {
-        const { data } = await API.get('/api2/video/' + page);
-        setVideos(data.videos);
-        setCount(data.count);
-        setLoading(false);
+        const { data } = await API.get(`/api2/video/${page}`);
+        setVideos(Array.isArray(data?.videos) ? data.videos : []);
+        setCount(Number(data?.count) || 0);
       } catch (error) {
         notification(error.message, 'Error', 'danger');
       } finally {
@@ -35,12 +42,15 @@ function Videos(props) {
     }
 
     getVideoData();
-  }, [page, loading, notification]);
+  }, [page, notification]);
 
   async function deleteVideo(id) {
     setLoading(true);
     try {
-      await API.delete('/api2/video/' + id);
+      await API.delete(`/api2/video/${encodeURIComponent(id)}`);
+      const { data } = await API.get(`/api2/video/${page}`);
+      setVideos(Array.isArray(data?.videos) ? data.videos : []);
+      setCount(Number(data?.count) || 0);
     } catch (error) {
       notification(error.message, 'Error', 'danger');
     } finally {
@@ -49,13 +59,12 @@ function Videos(props) {
   }
 
   async function editVideo(id, newData) {
-    // setLoading(true);
+    setLoading(true);
     try {
-      await API.put('/api2/video/edit/' + id, newData);
-      const { data } = await API.get('/api2/video/' + page);
-      setVideos(data.videos);
-      setCount(data.count);
-      setLoading(false);
+      await API.put(`/api2/video/edit/${encodeURIComponent(id)}`, newData);
+      const { data } = await API.get(`/api2/video/${page}`);
+      setVideos(Array.isArray(data?.videos) ? data.videos : []);
+      setCount(Number(data?.count) || 0);
     } catch (error) {
       notification(error.message, 'Error', 'danger');
     } finally {
@@ -63,16 +72,10 @@ function Videos(props) {
     }
   }
 
-  function youtube_parser(url) {
-    var regExp = /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))\??v?=?([^#&?]*).*/;
-    var match = url.match(regExp);
-    return match && match[7].length === 11 ? match[7] : false;
-  }
-
   const videoElements = videos.map(el => (
     <Video
       key={el._id}
-      youtube_parser={youtube_parser}
+      youtube_parser={parseYouTubeId}
       el={el}
       deleteVideo={deleteVideo}
       editVideo={editVideo}
@@ -93,10 +96,7 @@ function Videos(props) {
 
   return (
     <div className={classes.root}>
-      <Helmet>
-        <title>{`EthicsNet - Videos - ${page}`}</title>
-      </Helmet>
-      <h3 className={classes.title}>All videos</h3>
+      <h1 className={classes.title}>All videos</h1>
 
       {videoElements}
 

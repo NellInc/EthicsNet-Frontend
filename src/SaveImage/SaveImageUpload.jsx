@@ -1,13 +1,8 @@
 import { useSoftNavigate } from '../hooks/useSoftNavigate';
 import React, { useState, useEffect, useContext } from 'react';
-import {  } from 'react-router-dom';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
-// import FormControl from '@mui/material/FormControl';
-// import InputLabel from '@mui/material/InputLabel';
-// import Select from '@mui/material/Select';
-// import MenuItem from '@mui/material/MenuItem';
 
 import { useStyles } from './style';
 import { apiFetch } from '../globals';
@@ -35,11 +30,11 @@ function SaveImageUpload() {
   const [base64, setBase64] = useState('');
 
   const handleChange = name => event => {
-    setValues({ ...values, [name]: event.target.value });
+    setValues(prev => ({ ...prev, [name]: event.target.value }));
   };
 
-  function getImage(base64) {
-    setBase64(base64);
+  function getImage(nextBase64) {
+    setBase64(nextBase64);
   }
 
   useEffect(() => {
@@ -49,7 +44,10 @@ function SaveImageUpload() {
   async function handleSubmit(e) {
     e.preventDefault();
 
-    if (!base64) return alert('please upload an image!');
+    if (!base64) {
+      notification('Please upload an image before saving.', 'Validation error', 'danger');
+      return;
+    }
     setLoading(true);
     const { title, description, category } = values;
     const { token, userId, imageFont } = localStorage;
@@ -82,12 +80,13 @@ function SaveImageUpload() {
 
       if (response.status === 200) {
         notification('Image saved');
+        navigate('/user/images');
       } else {
-        notification('there was a problem saving the image');
+        notification('there was a problem saving the image', 'Error', 'danger');
       }
-      navigate('/user/images');
     } catch (error) {
       console.error(error);
+      notification(error.message || 'There was an error connecting to the server', 'Error', 'danger');
     } finally {
       setLoading(false);
     }
@@ -99,11 +98,10 @@ function SaveImageUpload() {
 
   return (
     <div className={classes.root}>
-      <Typography className={classes.typography} variant='h5' gutterBottom>
+      <Typography className={classes.typography} component='h1' variant='h5' gutterBottom>
         Upload Image
       </Typography>
       <div className={classes.imgWrapper}>
-        {/* <img className={classes.img} src={image} alt='' /> */}
         <UploadImage getImage={getImage} />
       </div>
       <form
@@ -124,7 +122,7 @@ function SaveImageUpload() {
           id='description'
           label='Description'
           multiline
-          rows='4'
+          rows={4}
           className={classes.textField}
           value={values.description}
           onChange={handleChange('description')}

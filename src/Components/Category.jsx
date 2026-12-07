@@ -10,6 +10,10 @@ import { useStyles } from './style';
 
 export function Category({ categoryRangeContentAction, title }) {
   const { classes } = useStyles();
+  const numericValue = Math.min(
+    100,
+    Math.max(0, Number(categoryRangeContentAction) || 0)
+  );
 
   return (
     <>
@@ -20,31 +24,31 @@ export function Category({ categoryRangeContentAction, title }) {
           <span className={classes.rangeMargin}>
             <div className={classes.iconWrapper}>
               <span>Very dispreferable</span>
-              <SentimentVeryDissatisfiedIcon />
+              <SentimentVeryDissatisfiedIcon aria-hidden='true' />
             </div>
           </span>
           <span className={classes.rangeMargin}>
             <div className={classes.iconWrapper}>
               <span>Not ok</span>
-              <SentimentDissatisfiedIcon />
+              <SentimentDissatisfiedIcon aria-hidden='true' />
             </div>
           </span>
           <span className={classes.rangeMargin}>
             <div className={classes.iconWrapper}>
               <span>Neutral</span>
-              <SentimentSatisfiedIcon />
+              <SentimentSatisfiedIcon aria-hidden='true' />
             </div>
           </span>
           <span className={classes.rangeMargin}>
             <div className={classes.iconWrapper}>
               <span>Ok</span>
-              <SentimentSatisfiedAltIcon />
+              <SentimentSatisfiedAltIcon aria-hidden='true' />
             </div>
           </span>
           <span className={classes.rangeMargin}>
             <div className={classes.iconWrapper}>
               <span>Very preferable</span>
-              <SentimentVerySatisfiedIcon />
+              <SentimentVerySatisfiedIcon aria-hidden='true' />
             </div>
           </span>
         </div>
@@ -54,7 +58,8 @@ export function Category({ categoryRangeContentAction, title }) {
         className={classes.bar}
         variant='determinate'
         color='primary'
-        value={categoryRangeContentAction}
+        aria-label={title || 'Category rating'}
+        value={numericValue}
       />
     </>
   );

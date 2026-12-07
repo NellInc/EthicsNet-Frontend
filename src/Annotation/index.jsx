@@ -8,11 +8,26 @@ import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
 
 import { apiFetch } from '../globals';
-import { LinkBtn } from '../components';
-import { Loader } from '../components';
+import { LinkBtn, Loader } from '../components';
 import { Notification } from '../Store';
 
 import { useStyles } from './style';
+
+const CATEGORY_TO_INDEX = {
+  'morally preferable': 0,
+  'morally unpreferable': 1,
+  'aesthetically preferable': 2,
+  'aesthetically unpreferable': 3,
+  'not unethical, but strange': 4,
+};
+
+const INDEX_TO_CATEGORY = {
+  0: 'morally preferable',
+  1: 'morally unpreferable',
+  2: 'aesthetically preferable',
+  3: 'aesthetically unpreferable',
+  4: 'not unethical, but strange',
+};
 
 function Anotation(props) {
   const { classes } = useStyles();
@@ -33,7 +48,8 @@ function Anotation(props) {
       setAnotation(null);
       try {
         const { token } = localStorage;
-        const response = await apiFetch(`/api2/text/${id}`, {
+        const encodedId = encodeURIComponent(id || '');
+        const response = await apiFetch(`/api2/text/${encodedId}`, {
           method: 'GET',
           mode: 'cors',
           cache: 'no-cache',
@@ -46,20 +62,12 @@ function Anotation(props) {
 
         const data = await response.json();
 
-        if (response.status !== 200 || !data.anotation) throw new Error(data.error || response.statusText);
+        if (response.status !== 200 || !data.anotation) {
+          throw new Error(data.error || response.statusText);
+        }
         setAnotation(data.anotation);
-        setAnotationEdit(data.anotation.content);
-
-        const selectedCategory = {
-          'morally preferable': 0,
-          'morally unpreferable': 1,
-          'aesthetically preferable': 2,
-          'aesthetically unpreferable': 3,
-          'not unethical, but strange': 4
-        };
-
-        setCategory(selectedCategory[data.anotation.category]);
-        setLoading(false);
+        setAnotationEdit(data.anotation.content ?? '');
+        setCategory(CATEGORY_TO_INDEX[data.anotation.category] ?? 0);
       } catch (error) {
         console.error(error);
       } finally {
@@ -68,8 +76,6 @@ function Anotation(props) {
     }
 
     fetchData();
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, refresh]);
 
   const editAnotation = async () => {
@@ -77,16 +83,9 @@ function Anotation(props) {
       setLoading(true);
 
       const { token } = localStorage;
+      const encodedId = encodeURIComponent(id || '');
 
-      const selectedCategory = {
-        0: 'morally preferable',
-        1: 'morally unpreferable',
-        2: 'aesthetically preferable',
-        3: 'aesthetically unpreferable',
-        4: 'not unethical, but strange',
-      };
-
-      const response = await apiFetch(`/api2/text/${id}`, {
+      const response = await apiFetch(`/api2/text/${encodedId}`, {
         method: 'PUT',
         mode: 'cors',
         cache: 'no-cache',
@@ -97,7 +96,7 @@ function Anotation(props) {
         },
         body: JSON.stringify({
           content: anotationEdit,
-          category: selectedCategory[category],
+          category: INDEX_TO_CATEGORY[category],
         }),
       });
 
@@ -111,6 +110,7 @@ function Anotation(props) {
       }
     } catch (error) {
       console.error(error);
+      notification(error.message || 'There was an error connecting to the server', 'there was an error', 'danger');
     } finally {
       setLoading(false);
     }
@@ -132,7 +132,7 @@ function Anotation(props) {
         id='standard-multiline-flexible'
         label='edit anotation'
         multiline
-        rowsMax='30'
+        maxRows={30}
         value={anotationEdit}
         onChange={handleChange}
         className={classes.textField}
@@ -140,8 +140,12 @@ function Anotation(props) {
       />
 
       <FormControl className={classes.formControl}>
-        <InputLabel htmlFor='category-simple'>Category</InputLabel>
+        <InputLabel id='category-simple-label' htmlFor='category-simple'>
+          Category
+        </InputLabel>
         <Select
+          labelId='category-simple-label'
+          label='Category'
           value={category}
           onChange={e => setCategory(e.target.value)}
           inputProps={{
@@ -149,9 +153,7 @@ function Anotation(props) {
             id: 'category-simple',
           }}
         >
-          <MenuItem selected value={0}>
-            Morally preferable
-          </MenuItem>
+          <MenuItem value={0}>Morally preferable</MenuItem>
           <MenuItem value={1}>Morally unpreferable</MenuItem>
           <MenuItem value={2}>Aesthetically preferable</MenuItem>
           <MenuItem value={3}>Aesthetically unpreferable</MenuItem>

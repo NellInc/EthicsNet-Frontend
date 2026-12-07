@@ -1,4 +1,4 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useContext, useRef } from 'react';
 import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
 import ReCAPTCHA from 'react-google-recaptcha';
@@ -11,16 +11,30 @@ import { Loader } from '../components';
 import { useStyles } from './style';
 import API from '../globals';
 
+const DEFAULT_RECAPTCHA_SITE_KEY = '6LcxVMUUAAAAANTT9RCdIyHNbYTTC6cDwNARknvT';
+
+function hasRequiredRegistrationFields(formValues, tokenValue) {
+  return Boolean(
+    tokenValue &&
+      formValues.firstName.trim() !== '' &&
+      formValues.lastName.trim() !== '' &&
+      formValues.email.trim() !== '' &&
+      formValues.password !== ''
+  );
+}
+
 function Register() {
   const { classes } = useStyles();
   const notification = useContext(Notification);
   const [loading, setLoading] = useState(false);
   const [showTerms, setShowTerms] = useState(0);
+  const [captchaToken, setCaptchaToken] = useState('');
   const [passCaptcha, setPassCaptcha] = useState(false);
 
-  const recaptchaRef = React.createRef();
+  const recaptchaRef = useRef(null);
+  const siteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY || DEFAULT_RECAPTCHA_SITE_KEY;
 
-  const [values, setValues] = React.useState({
+  const [values, setValues] = useState({
     firstName: '',
     lastName: '',
     email: '',
@@ -30,22 +44,12 @@ function Register() {
   });
 
   const handleChange = name => event => {
-    setValues({ ...values, [name]: event.target.value });
+    const nextValues = { ...values, [name]: event.target.value };
+    setValues(nextValues);
 
-    const recaptchaValue = recaptchaRef.current.getValue();
-    const { firstName, lastName, email, password } = values;
-
-    if (
-      recaptchaValue &&
-      firstName !== '' &&
-      lastName !== '' &&
-      email !== '' &&
-      password !== ''
-    ) {
-      setPassCaptcha(true);
-    } else {
-      setPassCaptcha(false);
-    }
+    const activeCaptcha =
+      captchaToken || recaptchaRef.current?.getValue?.() || '';
+    setPassCaptcha(hasRequiredRegistrationFields(nextValues, activeCaptcha));
   };
 
   const handleSubmit = async e => {
@@ -53,17 +57,16 @@ function Register() {
     setLoading(true);
     try {
       const { message, data } = await API.post('/auth/register', values);
-      // here will always be 200
       if (message) {
         notification(message);
       }
-        const { token, user } = data;
-        localStorage.setItem('userId', user._id);
-        localStorage.setItem('userName', user.firstName);
-        localStorage.setItem('isLogged', 'true');
-        localStorage.setItem('lastclear', new Date().getTime());
-        localStorage.setItem('token', token);
-        window.location.reload();
+      const { token, user } = data;
+      localStorage.setItem('userId', user._id);
+      localStorage.setItem('userName', user.firstName);
+      localStorage.setItem('isLogged', 'true');
+      localStorage.setItem('lastclear', String(Date.now()));
+      localStorage.setItem('token', token);
+      window.location.reload();
     } catch (error) {
       console.error(error);
       notification(error.message, 'Error', 'danger');
@@ -73,36 +76,39 @@ function Register() {
   };
 
   const onChange = value => {
-    const { firstName, lastName, email, password } = values;
-    if (
-      value &&
-      firstName !== '' &&
-      lastName !== '' &&
-      email !== '' &&
-      password !== ''
-    ) {
-      setPassCaptcha(true);
-    }
+    const activeToken = value || '';
+    setCaptchaToken(activeToken);
+    setPassCaptcha(hasRequiredRegistrationFields(values, activeToken));
   };
 
-  function next() {
-    async function checkUser() {
-      try {
-        await API.get('/auth/email/' + values.email);
-        if (passCaptcha) setShowTerms(showTerms + 1)
-        else alert('nah')
-      } catch (error) {
-        notification(error.message, 'Error', 'danger');
-      } finally {
-        setLoading(false);
-      }
+  async function next() {
+    if (showTerms === 1) {
+      setShowTerms(2);
+      return;
     }
 
-    checkUser();
+    if (!passCaptcha) {
+      notification(
+        'Please complete all required fields and reCAPTCHA verification.',
+        'Validation error',
+        'danger'
+      );
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await API.get(`/auth/email/${encodeURIComponent(values.email.trim())}`);
+      setShowTerms(current => current + 1);
+    } catch (error) {
+      notification(error.message, 'Error', 'danger');
+    } finally {
+      setLoading(false);
+    }
   }
 
   function previous() {
-    setShowTerms(showTerms - 1);
+    setShowTerms(current => Math.max(0, current - 1));
   }
 
   if (loading) {
@@ -111,8 +117,8 @@ function Register() {
 
   return (
     <div className={classes.container}>
-      <header className='App-header'>
-        <p>EthicsNet - Sign up</p>
+      <header>
+        <h1 className='App-header'>EthicsNet - Sign up</h1>
       </header>
 
       <hr />
@@ -124,6 +130,7 @@ function Register() {
             className={classes.textField}
             id='first-name'
             label='First Name'
+            autoComplete='given-name'
             value={values.firstName}
             onChange={handleChange('firstName')}
             margin='normal'
@@ -134,6 +141,7 @@ function Register() {
             className={classes.textField}
             id='last-name'
             label='Last Name'
+            autoComplete='family-name'
             value={values.lastName}
             onChange={handleChange('lastName')}
             margin='normal'
@@ -146,6 +154,7 @@ function Register() {
             id='email'
             type='email'
             label='Email'
+            autoComplete='email'
             value={values.email}
             onChange={handleChange('email')}
             margin='normal'
@@ -156,6 +165,7 @@ function Register() {
             id='password'
             type='password'
             label='Password'
+            autoComplete='new-password'
             value={values.password}
             onChange={handleChange('password')}
             margin='normal'
@@ -163,20 +173,19 @@ function Register() {
         </div>
         <div className={classes.gender}>
           <TextField
-            // required
             className={classes.textField}
             id='gender'
             type='text'
             label='Gender'
+            autoComplete='sex'
             value={values.gender}
             onChange={handleChange('gender')}
             margin='normal'
           />
         </div>
 
-        {/* 37:30 - 38:30 */}
         <ReCAPTCHA
-          sitekey='6LcxVMUUAAAAANTT9RCdIyHNbYTTC6cDwNARknvT'
+          sitekey={siteKey}
           onChange={onChange}
           ref={recaptchaRef}
           style={{ display: showTerms ? 'none' : 'block' }}

@@ -14,7 +14,7 @@ const Transition = React.forwardRef(function Transition(props, ref) {
 });
 
 export default function EditAnnotation({ editAnnotation, el }) {
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = useState(false);
   const {
     content,
     _id,
@@ -28,11 +28,11 @@ export default function EditAnnotation({ editAnnotation, el }) {
   const [toneForm, setToneForm] = useState(categoryRangeToneForm);
 
   const [values, setValues] = useState({
-    content,
+    content: content ?? '',
   });
 
   const handleChange = name => event => {
-    setValues({ ...values, [name]: event.target.value });
+    setValues(prev => ({ ...prev, [name]: event.target.value }));
   };
 
   const handleClickOpen = () => {
@@ -55,6 +55,8 @@ export default function EditAnnotation({ editAnnotation, el }) {
     setOpen(false);
   };
 
+  const dialogTitleId = `edit-annotation-title-${_id}`;
+
   return (
     <div>
       <Button
@@ -70,18 +72,16 @@ export default function EditAnnotation({ editAnnotation, el }) {
         open={open}
         maxWidth='md'
         TransitionComponent={Transition}
-        // keepMounted
         onClose={handleCloseCancel}
-        aria-labelledby='alert-dialog-slide-title'
-        aria-describedby='alert-dialog-slide-description'
+        aria-labelledby={dialogTitleId}
       >
-        <DialogTitle id='alert-dialog-slide-title'>Edit Annotation</DialogTitle>
+        <DialogTitle id={dialogTitleId}>Edit Annotation</DialogTitle>
         <DialogContent style={{ display: 'flex', flexDirection: 'column' }}>
           <TextField
-            id='image-description'
+            id={`edit-annotation-content-${_id}`}
             label='Text annotation content'
             multiline
-            rows='4'
+            rows={4}
             value={values.content}
             onChange={handleChange('content')}
             margin='normal'
@@ -89,12 +89,12 @@ export default function EditAnnotation({ editAnnotation, el }) {
           />
           <div>
             <RangeSlider
-              range={categoryRangeContentAction}
+              range={contentAction}
               setValue={setContentAction}
               name='Content/Action'
             />
             <RangeSlider
-              range={categoryRangeToneForm}
+              range={toneForm}
               setValue={setToneForm}
               name='Tone/Form'
             />
@@ -104,7 +104,7 @@ export default function EditAnnotation({ editAnnotation, el }) {
           <Button
             variant='outlined'
             onClick={handleCloseCancel}
-            color='default'
+            color='inherit'
           >
             Cancel
           </Button>

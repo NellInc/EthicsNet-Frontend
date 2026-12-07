@@ -44,30 +44,19 @@ import {
 import { Loading } from '../Store';
 import { useStyles } from './style';
 
-// quem trabalha demais não tem tempo pra ganhar dinheiro
-// feche um ciclo, olhe o que aconteceu e veja como vc pode melhorar isso
-// o tempo para a analise é fundamental
-
 function Main() {
   const { classes } = useStyles();
   const [loading] = useContext(Loading);
   const navigate = useSoftNavigate();
 
   useEffect(() => {
-    console.log(
-      '\n\n********************************\n\nETHICSNET ALPHA VERSION: 0.0.42\n\n********************************\n\n'
-    );
-    var lastclear = localStorage.getItem('lastclear'),
-      time_now = new Date().getTime();
-    // .getTime() returns milliseconds so 1000 * 60 * 60 * 24 * 30 = 30 days
+    const lastclear = Number(localStorage.getItem('lastclear'));
+    const timeNow = Date.now();
 
-    if (localStorage.isLogged && lastclear) {
-      if (time_now - lastclear > 1000 * 60 * 60 * 24 * 30) {
-        // if (time_now - lastclear > 1000 * 60) {
-        // if ((time_now - lastclear) > (1000 * 60)) {
-        // if (true) {
+    if (localStorage.getItem('isLogged') === 'true' && Number.isFinite(lastclear) && lastclear > 0) {
+      if (timeNow - lastclear > 1000 * 60 * 60 * 24 * 30) {
         localStorage.clear();
-        localStorage.setItem('lastclear', time_now);
+        localStorage.setItem('lastclear', String(timeNow));
         navigate('/logged-out');
       }
     }
@@ -77,10 +66,18 @@ function Main() {
   if (loading) {
     return (
       <Fragment>
+        <a href='#main-content' className='skip-link'>
+          Skip to main content
+        </a>
         <Navbar />
-        <div className={classes.loaderWrapper}>
-          <CircularProgress />
-        </div>
+        <main
+          id='main-content'
+          tabIndex={-1}
+          aria-busy='true'
+          className={classes.loaderWrapper}
+        >
+          <CircularProgress aria-label='Loading application' />
+        </main>
         <Footer />
       </Fragment>
     );
@@ -88,217 +85,301 @@ function Main() {
 
   return (
     <Fragment>
+      <a href='#main-content' className='skip-link'>
+        Skip to main content
+      </a>
       <Navbar />
-      <Container className={classes.root} maxWidth='md'>
-        <Paper className={classes.paper} elevation={2}>
-          <Routes>
-            <Route path='/' element={<PrivateRoute><Home /></PrivateRoute>} />
+      <main id='main-content' tabIndex={-1}>
+        <Container className={classes.root} maxWidth='md'>
+          <Paper className={classes.paper} elevation={2}>
+            <Routes>
+              <Route
+                path='/'
+                element={
+                  <PrivateRoute title='EthicsNet - Home'>
+                    <Home />
+                  </PrivateRoute>
+                }
+              />
 
-            <Route
-              path='/register'
-              element={
-                <PublicRouteRedirectHowtoUse restricted={true}>
-                  <Register />
-                </PublicRouteRedirectHowtoUse>
-              }
-            />
+              <Route
+                path='/register'
+                element={
+                  <PublicRouteRedirectHowtoUse
+                    title='EthicsNet - Sign up'
+                    description='Create an EthicsNet account to contribute ethical and cultural context annotations.'
+                    restricted={true}
+                  >
+                    <Register />
+                  </PublicRouteRedirectHowtoUse>
+                }
+              />
 
-            <Route
-              path='/login'
-              element={
-                <PublicRoute title='EthicsNet - Login' restricted={true}>
-                  <Login />
-                </PublicRoute>
-              }
-            />
+              <Route
+                path='/login'
+                element={
+                  <PublicRoute
+                    title='EthicsNet - Login'
+                    description='Sign in to EthicsNet to annotate text, images, and videos for machine ethics research.'
+                    restricted={true}
+                  >
+                    <Login />
+                  </PublicRoute>
+                }
+              />
 
-            <Route
-              path='/about'
-              element={
-                <PublicRoute title='EthicsNet - About'>
-                  <About />
-                </PublicRoute>
-              }
-            />
+              <Route
+                path='/about'
+                element={
+                  <PublicRoute
+                    title='EthicsNet - About'
+                    description='Release, authorship, and platform information for EthicsNet.'
+                  >
+                    <About />
+                  </PublicRoute>
+                }
+              />
 
-            <Route path='/profile' element={<PrivateRoute><Profile /></PrivateRoute>} />
+              <Route
+                path='/profile'
+                element={
+                  <PrivateRoute title='EthicsNet - Profile'>
+                    <Profile />
+                  </PrivateRoute>
+                }
+              />
 
-            <Route path='/upload' element={<PrivateRoute><UploadImage /></PrivateRoute>} />
-            <Route path='/save-upload-image' element={<PrivateRoute><SaveImageUpload /></PrivateRoute>} />
+              <Route
+                path='/upload'
+                element={
+                  <PrivateRoute title='EthicsNet - Upload Image'>
+                    <UploadImage />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path='/save-upload-image'
+                element={
+                  <PrivateRoute title='EthicsNet - Upload Image Annotation'>
+                    <SaveImageUpload />
+                  </PrivateRoute>
+                }
+              />
 
-            {/* Type of user */}
-            <Route
-              path='/admin'
-              element={
-                <AdminRoutes title='EthicsNet - Admin'>
-                  <Admin />
-                </AdminRoutes>
-              }
-            />
+              <Route
+                path='/admin'
+                element={
+                  <AdminRoutes title='EthicsNet - Admin'>
+                    <Admin />
+                  </AdminRoutes>
+                }
+              />
 
-            <Route path='/landing' element={<Landing />} />
+              <Route
+                path='/landing'
+                element={
+                  <PublicRoute
+                    title='EthicsNet - About Us'
+                    description='EthicsNet builds community datasets of ethical and cultural norms for machine ethics research.'
+                  >
+                    <Landing />
+                  </PublicRoute>
+                }
+              />
 
-            <Route
-              path='/how-to-use'
-              element={
-                <PublicRoute title='EthicsNet - How to use'>
-                  <HowToUse />
-                </PublicRoute>
-              }
-            />
+              <Route
+                path='/how-to-use'
+                element={
+                  <PublicRoute
+                    title='EthicsNet - How to use'
+                    description='Step-by-step guide to annotating text, images, and videos with the EthicsNet extension.'
+                  >
+                    <HowToUse />
+                  </PublicRoute>
+                }
+              />
 
-            <Route
-              path='/privacy-policy'
-              element={
-                <PublicRoute title='EthicsNet - How to use'>
-                  <PrivacyPolicy />
-                </PublicRoute>
-              }
-            />
+              <Route
+                path='/privacy-policy'
+                element={
+                  <PublicRoute
+                    title='EthicsNet - Privacy Policy'
+                    description='Privacy policy and data handling practices for EthicsNet.'
+                  >
+                    <PrivacyPolicy />
+                  </PublicRoute>
+                }
+              />
 
-            <Route
-              path='/terms-and-conditions'
-              element={
-                <PublicRoute title='EthicsNet - How to use'>
-                  <TermsAndConditions />
-                </PublicRoute>
-              }
-            />
+              <Route
+                path='/terms-and-conditions'
+                element={
+                  <PublicRoute
+                    title='EthicsNet - Terms and Conditions'
+                    description='Terms and conditions for using the EthicsNet platform.'
+                  >
+                    <TermsAndConditions />
+                  </PublicRoute>
+                }
+              />
 
-            <Route
-              path='/eula'
-              element={
-                <PublicRoute title='EthicsNet - How to use'>
-                  <EULA />
-                </PublicRoute>
-              }
-            />
+              <Route
+                path='/eula'
+                element={
+                  <PublicRoute
+                    title='EthicsNet - End-User License Agreement'
+                    description='End-user license agreement for the EthicsNet platform and extension.'
+                  >
+                    <EULA />
+                  </PublicRoute>
+                }
+              />
 
-            <Route path='/logged-out' element={<LoggedOut />} />
+              <Route
+                path='/logged-out'
+                element={
+                  <PublicRoute
+                    title='EthicsNet - Logged Out'
+                    robots='noindex, nofollow'
+                  >
+                    <LoggedOut />
+                  </PublicRoute>
+                }
+              />
 
-            <Route
-              path='/profile/annotations'
-              element={
-                <PrivateRoute title='EthicsNet - Annotations'>
-                  <Annotations />
-                </PrivateRoute>
-              }
-            />
+              <Route
+                path='/profile/annotations'
+                element={
+                  <PrivateRoute title='EthicsNet - Annotations'>
+                    <Annotations />
+                  </PrivateRoute>
+                }
+              />
 
-            {/* TODO: remove this later, this was only to */}
-            {/* not break the deployed extension */}
-            <Route
-              path='/profile/anotations'
-              element={
-                <PrivateRoute title='EthicsNet - New Annotation'>
-                  <Annotations />
-                </PrivateRoute>
-              }
-            />
+              {/* Keep legacy route compatible with deployed browser extension */}
+              <Route
+                path='/profile/anotations'
+                element={
+                  <PrivateRoute title='EthicsNet - Annotations'>
+                    <Annotations />
+                  </PrivateRoute>
+                }
+              />
 
-            <Route
-              path='/annotations/new'
-              element={
-                <PrivateRoute title='EthicsNet - New Annotation'>
-                  <NewAnnotation />
-                </PrivateRoute>
-              }
-            />
+              <Route
+                path='/annotations/new'
+                element={
+                  <PrivateRoute title='EthicsNet - New Annotation'>
+                    <NewAnnotation />
+                  </PrivateRoute>
+                }
+              />
 
-            <Route
-              path='/save-video-action'
-              element={
-                <PrivateRoute title='EthicsNet - Save Video Action'>
-                  <SaveVideoAction />
-                </PrivateRoute>
-              }
-            />
+              <Route
+                path='/save-video-action'
+                element={
+                  <PrivateRoute title='EthicsNet - Save Video Action'>
+                    <SaveVideoAction />
+                  </PrivateRoute>
+                }
+              />
 
-            <Route
-              path='/profile/anotations/screenshots'
-              element={
-                <PrivateRoute title='EthicsNet - Screenshot'>
-                  <Screenshot2 />
-                </PrivateRoute>
-              }
-            />
+              <Route
+                path='/profile/anotations/screenshots'
+                element={
+                  <PrivateRoute title='EthicsNet - Screenshot'>
+                    <Screenshot2 />
+                  </PrivateRoute>
+                }
+              />
 
-            <Route
-              path='/select-person-action'
-              element={
-                <PrivateRoute title='EthicsNet - Select person'>
-                  <SelectPerson />
-                </PrivateRoute>
-              }
-            />
+              <Route
+                path='/select-person-action'
+                element={
+                  <PrivateRoute title='EthicsNet - Select person'>
+                    <SelectPerson />
+                  </PrivateRoute>
+                }
+              />
 
-            <Route
-              path='/image/new'
-              element={
-                <PrivateRoute title='EthicsNet - New Image'>
-                  <Screenshot />
-                </PrivateRoute>
-              }
-            />
+              <Route
+                path='/image/new'
+                element={
+                  <PrivateRoute title='EthicsNet - New Image'>
+                    <Screenshot />
+                  </PrivateRoute>
+                }
+              />
 
-            <Route
-              path='/image/save'
-              element={
-                <PrivateRoute title='EthicsNet - Save Image'>
-                  <SaveImage />
-                </PrivateRoute>
-              }
-            />
+              <Route
+                path='/image/save'
+                element={
+                  <PrivateRoute title='EthicsNet - Save Image'>
+                    <SaveImage />
+                  </PrivateRoute>
+                }
+              />
 
-            <Route
-              path='/video/save'
-              element={
-                <PrivateRoute title='EthicsNet - Save Video'>
-                  <SaveVideo />
-                </PrivateRoute>
-              }
-            />
+              <Route
+                path='/video/save'
+                element={
+                  <PrivateRoute title='EthicsNet - Save Video'>
+                    <SaveVideo />
+                  </PrivateRoute>
+                }
+              />
 
-            <Route
-              path='/user/images'
-              element={
-                <PrivateRoute title='EthicsNet - Images'>
-                  <GetImages />
-                </PrivateRoute>
-              }
-            />
+              <Route
+                path='/user/images'
+                element={
+                  <PrivateRoute title='EthicsNet - Images'>
+                    <GetImages />
+                  </PrivateRoute>
+                }
+              />
 
-            <Route
-              path='/user/videos'
-              element={
-                <PrivateRoute title='EthicsNet - Videos'>
-                  <Videos />
-                </PrivateRoute>
-              }
-            />
+              <Route
+                path='/user/videos'
+                element={
+                  <PrivateRoute title='EthicsNet - Videos'>
+                    <Videos />
+                  </PrivateRoute>
+                }
+              />
 
-            <Route
-              path='/user/images/all'
-              element={
-                <PrivateRoute title='EthicsNet - All Images'>
-                  <GetAllImages />
-                </PrivateRoute>
-              }
-            />
+              <Route
+                path='/user/images/all'
+                element={
+                  <PrivateRoute title='EthicsNet - All Images'>
+                    <GetAllImages />
+                  </PrivateRoute>
+                }
+              />
 
-            <Route
-              path='/profile/annotations/edit/:id'
-              element={
-                <PrivateRoute title='EthicsNet - Edit Annotation'>
-                  <Anotation />
-                </PrivateRoute>
-              }
-            />
+              <Route
+                path='/profile/annotations/edit/:id'
+                element={
+                  <PrivateRoute title='EthicsNet - Edit Annotation'>
+                    <Anotation />
+                  </PrivateRoute>
+                }
+              />
 
-            <Route path='*' element={<NotFound />} />
-          </Routes>
-        </Paper>
-      </Container>
+              <Route
+                path='*'
+                element={
+                  <PublicRoute
+                    title='EthicsNet - Page Not Found'
+                    robots='noindex, nofollow'
+                  >
+                    <NotFound />
+                  </PublicRoute>
+                }
+              />
+            </Routes>
+          </Paper>
+        </Container>
+      </main>
       <Footer />
     </Fragment>
   );

@@ -22,6 +22,7 @@ function Info(props) {
       <TextField
         id="country"
         label="Country"
+        autoComplete="country-name"
         className={classes.textField}
         value={values.country}
         onChange={handleChange('country')}
@@ -32,6 +33,7 @@ function Info(props) {
       <TextField
         id="state"
         label="State/Province"
+        autoComplete="address-level1"
         className={classes.textField}
         value={values.state}
         onChange={handleChange('state')}
@@ -93,6 +95,7 @@ function Info(props) {
       <TextField
         id="language"
         label="Native language"
+        autoComplete="language"
         className={classes.textField}
         value={values.language}
         onChange={handleChange('language')}

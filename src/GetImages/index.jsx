@@ -18,25 +18,30 @@ function GetImages() {
 
   const [page, setPage] = useState(1);
   const [count, setCount] = useState(0);
+
   useEffect(() => {
     async function getImageData() {
       try {
-        const { data } = await API.get('/api2/image/page/' + page);
-        setImages(data.images);
-        setCount(data.count);
-        setLoading(false);
+        const { data } = await API.get(`/api2/image/page/${page}`);
+        setImages(Array.isArray(data?.images) ? data.images : []);
+        setCount(Number(data?.count) || 0);
       } catch (error) {
         notification(error.message, 'Error', 'danger');
+      } finally {
+        setLoading(false);
       }
     }
 
     getImageData();
-  }, [page, loading, notification]);
+  }, [page, notification]);
 
   async function deleteImage(id) {
     setLoading(true);
     try {
-      await API.delete('/api2/image/' + id);
+      await API.delete(`/api2/image/${encodeURIComponent(id)}`);
+      const { data } = await API.get(`/api2/image/page/${page}`);
+      setImages(Array.isArray(data?.images) ? data.images : []);
+      setCount(Number(data?.count) || 0);
     } catch (error) {
       notification(error.message, 'Error', 'danger');
     } finally {
@@ -44,14 +49,13 @@ function GetImages() {
     }
   }
 
-  // Edit image
   async function editImage(id, newData) {
+    setLoading(true);
     try {
-      await API.put('/api2/image/' + id, newData);
-      const { data } = await API.get('/api2/image/page/' + page);
-      setImages(data.images);
-      setCount(data.count);
-      setLoading(true);
+      await API.put(`/api2/image/${encodeURIComponent(id)}`, newData);
+      const { data } = await API.get(`/api2/image/page/${page}`);
+      setImages(Array.isArray(data?.images) ? data.images : []);
+      setCount(Number(data?.count) || 0);
     } catch (error) {
       console.error(error);
       notification(error.message, 'Error', 'danger');
@@ -59,6 +63,7 @@ function GetImages() {
       setLoading(false);
     }
   }
+
   if (loading) {
     return <Loader />;
   }
@@ -73,7 +78,7 @@ function GetImages() {
 
   return (
     <div>
-      <h3 className={classes.title}>All images</h3>
+      <h1 className={classes.title}>All images</h1>
       {images.map(el => (
         <Image
           key={el._id}

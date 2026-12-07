@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
@@ -9,16 +9,18 @@ import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
 
 import { apiFetch } from '../globals';
+import { Notification } from '../Store';
 import { useStyles } from './style';
 import Info from './Info';
 
 function Profile() {
   const { classes } = useStyles();
+  const notification = useContext(Notification);
 
   const [loading, setLoading] = useState(true);
   const [refresh, setRefresh] = useState(0);
   const setUserData = useState({})[1];
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = useState(false);
 
   const [values, setValues] = useState({
     name: '',
@@ -47,11 +49,11 @@ function Profile() {
   };
 
   const handleChange = name => event => {
-    setValues({ ...values, [name]: event.target.value });
+    setValues(prev => ({ ...prev, [name]: event.target.value }));
   };
 
   useEffect(() => {
-    document.title = 'EthicsNet - Profile ';
+    document.title = 'EthicsNet - Profile';
   }, []);
 
   useEffect(() => {
@@ -72,7 +74,7 @@ function Profile() {
 
         const data = await response.json();
 
-        if (response.status === 200) {
+        if (response.status === 200 && data?.user) {
           setUserData(data.user);
 
           const {
@@ -95,27 +97,27 @@ function Profile() {
 
           setValues(current => ({
             ...current,
-            name: firstName,
-            last: lastName,
-            email,
-            country,
-            state,
-            age,
-            political,
-            religious,
-            gender,
-            sexualOrientation,
-            language,
-            education,
-            social,
-            earnings,
-            ethnicity,
+            name: firstName ?? '',
+            last: lastName ?? '',
+            email: email ?? '',
+            country: country ?? '',
+            state: state ?? '',
+            age: age ?? '',
+            political: political ?? '',
+            religious: religious ?? '',
+            gender: gender ?? '',
+            sexualOrientation: sexualOrientation ?? '',
+            language: language ?? '',
+            education: education ?? '',
+            social: social ?? '',
+            earnings: earnings ?? '',
+            ethnicity: ethnicity ?? '',
           }));
         } else if (response.status === 404) {
-          localStorage.isLogged = null;
+          localStorage.removeItem('isLogged');
+          localStorage.removeItem('token');
           window.location.reload();
         }
-        setLoading(false);
       } catch (error) {
         console.error(error);
       } finally {
@@ -124,7 +126,6 @@ function Profile() {
     }
 
     getUserData();
-
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [refresh]);
 
@@ -168,8 +169,9 @@ function Profile() {
         ethnicity,
       };
 
-      const { token, userId } = localStorage;
-      const response = await apiFetch(`/api2/user/${userId}`, {
+      const token = localStorage.getItem('token');
+      const userId = localStorage.getItem('userId');
+      const response = await apiFetch(`/api2/user/${encodeURIComponent(userId || '')}`, {
         method: 'PUT',
         mode: 'cors',
         cache: 'no-cache',
@@ -181,17 +183,23 @@ function Profile() {
         body: JSON.stringify(data),
       });
 
-      console.log('====================================');
-      console.log(response);
-      console.log('====================================');
-
       if (response.status === 200) {
+        if (typeof notification === 'function') {
+          notification('Profile saved!');
+        }
         setRefresh(value => value + 1);
       } else {
-        throw new Error(response.statusText);
+        throw new Error(response.statusText || 'Failed to save profile');
       }
     } catch (error) {
       console.error(error);
+      if (typeof notification === 'function') {
+        notification(
+          error.message || 'There was an error saving your profile',
+          'Error',
+          'danger'
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -199,13 +207,10 @@ function Profile() {
 
   async function handleDeleteAccount() {
     try {
-      // deletes an user account
-      // change from confirm to a better looking UI
+      const token = localStorage.getItem('token');
+      const userId = localStorage.getItem('userId');
 
-      // if (window.confirm('are you sure you want to delete your account?')) {
-      const { token, userId } = localStorage;
-
-      const response = await apiFetch(`/api2/user/${userId}`, {
+      const response = await apiFetch(`/api2/user/${encodeURIComponent(userId || '')}`, {
         method: 'DELETE',
         mode: 'cors',
         cache: 'no-cache',
@@ -216,16 +221,21 @@ function Profile() {
         },
       });
 
-      const data = await response.json();
-
-      console.log(response);
-
-      console.log(data);
-
-      window.location.reload();
-      // }
+      if (response.status === 200) {
+        localStorage.clear();
+        window.location.reload();
+      } else {
+        throw new Error(response.statusText || 'Failed to delete account');
+      }
     } catch (error) {
       console.error(error);
+      if (typeof notification === 'function') {
+        notification(
+          error.message || 'There was a problem deleting your account',
+          'Error',
+          'danger'
+        );
+      }
     }
   }
 
@@ -242,32 +252,55 @@ function Profile() {
           Authorization: `Bearer ${token}`,
         },
       });
+      if (response.status !== 200) {
+        throw new Error(response.statusText || 'Unable to export user data');
+      }
       const data = await response.json();
-      // download user data
-      console.log('request my data -> ', data);
+      if (typeof window !== 'undefined' && typeof URL?.createObjectURL === 'function') {
+        const blob = new Blob([JSON.stringify(data, null, 2)], {
+          type: 'application/json',
+        });
+        const downloadUrl = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = downloadUrl;
+        anchor.download = 'ethicsnet-user-data.json';
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        URL.revokeObjectURL(downloadUrl);
+      }
+      if (typeof notification === 'function') {
+        notification('Your data export is ready.');
+      }
     } catch (error) {
-      console.log('error');
+      console.error(error);
+      if (typeof notification === 'function') {
+        notification('Unable to export your data right now.', 'Error', 'danger');
+      }
     }
   }
 
   if (loading) {
     return (
-      <div className={classes.loaderWrapper}>
-        <CircularProgress />
+      <div className={classes.loaderWrapper} role='status' aria-live='polite'>
+        <CircularProgress aria-label='Loading profile' />
       </div>
     );
   }
 
   return (
     <div className={classes.container}>
-      <header className={classes.header}>ETHICS ETH - MY PROFILE</header>
+      <header>
+        <h1 className={classes.header}>ETHICS ETH - MY PROFILE</h1>
+      </header>
 
-      <main>
+      <div>
         <form onSubmit={handleSubmit}>
           <div>
             <TextField
               id='first-name'
               label='First name'
+              autoComplete='given-name'
               className={classes.textField}
               value={values.name}
               onChange={handleChange('name')}
@@ -278,6 +311,7 @@ function Profile() {
             <TextField
               id='last-name'
               label='Last name'
+              autoComplete='family-name'
               className={classes.textField}
               value={values.last}
               onChange={handleChange('last')}
@@ -291,6 +325,7 @@ function Profile() {
               style={{ marginBottom: '20px' }}
               id='email'
               label='Email'
+              autoComplete='email'
               className={classes.textField}
               value={values.email}
               onChange={handleChange('email')}
@@ -307,17 +342,16 @@ function Profile() {
               value={values.age}
               onChange={handleChange('age')}
               margin='normal'
-              // required
             />
           </div>
 
           <div>
             <TextField
-              // required
               className={classes.textField}
               id='gender'
               type='text'
               label='Gender'
+              autoComplete='sex'
               value={values.gender}
               onChange={handleChange('gender')}
               margin='normal'
@@ -345,15 +379,6 @@ function Profile() {
             >
               Request my data
             </Button>
-
-            {/* <Button
-              onClick={handleDeleteAccount}
-              color='secondary'
-              type='button'
-              variant='outlined'
-            >
-              Delete account
-            </Button> */}
 
             <Button
               color='secondary'
@@ -388,7 +413,7 @@ function Profile() {
             </Dialog>
           </div>
         </form>
-      </main>
+      </div>
     </div>
   );
 }

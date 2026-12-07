@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
-import { PublicRoute, PrivateRoute, PublicRouteRedirectHowtoUse } from './index';
+import { PublicRoute, PrivateRoute, PublicRouteRedirectHowtoUse, AdminRoutes } from './index';
 
 // Mock the globals module
 vi.mock('../globals', () => ({
@@ -246,5 +246,123 @@ describe('PrivateRoute', () => {
 
     expect(screen.queryByText('Profile Page')).not.toBeInTheDocument();
     expect(screen.getByText('Login Page')).toBeInTheDocument();
+  });
+
+  it('marks private routes as noindex, nofollow', () => {
+    localStorage.setItem('isLogged', 'true');
+
+    render(
+      <MemoryRouter initialEntries={['/profile']}>
+        <Routes>
+          <Route
+            path="/profile"
+            element={
+              <PrivateRoute title="User Profile">
+                <div>Profile Page</div>
+              </PrivateRoute>
+            }
+          />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    const robots = document.head.querySelector('meta[name="robots"]');
+    expect(robots?.getAttribute('content')).toBe('noindex, nofollow');
+  });
+});
+
+describe('AdminRoutes', () => {
+  const originalFetch = global.fetch;
+
+  beforeEach(() => {
+    localStorage.clear();
+    global.fetch = vi.fn();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+    vi.restoreAllMocks();
+  });
+
+  it('fails closed and redirects to home when token is missing', async () => {
+    localStorage.setItem('isLogged', 'true');
+
+    render(
+      <MemoryRouter initialEntries={['/admin']}>
+        <Routes>
+          <Route
+            path="/admin"
+            element={
+              <AdminRoutes title="EthicsNet - Admin">
+                <div>Admin Secret</div>
+              </AdminRoutes>
+            }
+          />
+          <Route path="/" element={<div>Home Page</div>} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText('Home Page')).toBeInTheDocument();
+    expect(screen.queryByText('Admin Secret')).not.toBeInTheDocument();
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  it('fails closed without crashing when backend returns 401 without user object', async () => {
+    localStorage.setItem('isLogged', 'true');
+    localStorage.setItem('token', 'expired-token');
+    global.fetch.mockResolvedValue({
+      ok: false,
+      status: 401,
+      json: async () => ({ error: 'Unauthorized' }),
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/admin']}>
+        <Routes>
+          <Route
+            path="/admin"
+            element={
+              <AdminRoutes title="EthicsNet - Admin">
+                <div>Admin Secret</div>
+              </AdminRoutes>
+            }
+          />
+          <Route path="/" element={<div>Home Page</div>} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText('Home Page')).toBeInTheDocument();
+    expect(screen.queryByText('Admin Secret')).not.toBeInTheDocument();
+  });
+
+  it('renders admin content when verified admin user responds 200', async () => {
+    localStorage.setItem('isLogged', 'true');
+    localStorage.setItem('token', 'valid-admin-token');
+    global.fetch.mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ user: { isAdmin: true } }),
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/admin']}>
+        <Routes>
+          <Route
+            path="/admin"
+            element={
+              <AdminRoutes title="EthicsNet - Admin">
+                <div>Admin Secret</div>
+              </AdminRoutes>
+            }
+          />
+          <Route path="/" element={<div>Home Page</div>} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText('Admin Secret')).toBeInTheDocument();
   });
 });
