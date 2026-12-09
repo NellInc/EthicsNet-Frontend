@@ -15,5 +15,10 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: './src/test/setup.js',
+    // Node 26 exposes its own global localStorage, undefined without --localstorage-file, which hides jsdom's
+    // and fails every suite at import (Store.jsx reads localStorage.isLogged). Older Nodes lack the flag.
+    execArgv: process.allowedNodeEnvironmentFlags.has('--experimental-webstorage')
+      ? ['--no-experimental-webstorage']
+      : [],
   },
 });

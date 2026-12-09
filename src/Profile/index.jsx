@@ -109,7 +109,7 @@ function Profile() {
           ethnicity,
         });
       } else if (response.status === 404) {
-        localStorage.isLogged = null;
+        localStorage.removeItem('isLogged');
         window.location.reload();
       }
       setLoading(false);
