@@ -1,7 +1,7 @@
 {
   "short_name": "EthicsNet",
   "name": "EthicsNet Ethical Annotation",
-  "description": "Annotate text, images, and video with ethical and cultural context.",
+  "description": "An annotation interface for EthicsNet’s retired dataset programme.",
   "icons": [
     {
       "src": "favicon.ico",

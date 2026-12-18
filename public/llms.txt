@@ -1,8 +1,11 @@
 # EthicsNet
 
-> EthicsNet is a community platform for annotating text, images, and video with ethical and cultural context for machine ethics research.
+> This annotation interface was designed for the original EthicsNet dataset programme. EthicsNet has retired that programme.
 
 The annotation platform requires JavaScript.
+
+- [The dataset era](https://ethicsnet.org/datasets/)
+- [Current EthicsNet projects](https://ethicsnet.org/projects/)
 
 ## Platform
 
