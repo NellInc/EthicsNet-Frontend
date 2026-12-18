@@ -2,6 +2,7 @@ import { makeStyles } from 'tss-react/mui';
 
 export const useStyles = makeStyles()((theme) => ({
   footer: {
+    boxSizing: 'border-box',
     border: '1px solid #000',
     textAlign: 'center',
     width: '100%',
